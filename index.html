@@ -5,195 +5,33 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>天空島鑰匙冒險</title>
 <style>
-  html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: #6ec6ff;
-    font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
-    touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-    background: #6ec6ff;
-  }
-  .hud {
-    position: fixed;
-    top: 12px;
-    left: 12px;
-    right: 12px;
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-    justify-content: space-between;
-    pointer-events: none;
-    z-index: 10;
-  }
-  .hud-group {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    flex-wrap: wrap;
-    pointer-events: auto;
-  }
-  .pill {
-    background: rgba(15, 23, 42, 0.82);
-    color: #fff;
-    border: 2px solid rgba(255,255,255,0.28);
-    border-radius: 14px;
-    padding: 7px 12px;
-    font-size: 15px;
-    font-weight: 700;
-    line-height: 1.2;
-  }
-  .question-banner {
-    background: rgba(15, 23, 42, 0.9);
-    color: #fde047;
-    border: 3px solid #f59e0b;
-    border-radius: 18px;
-    padding: 10px 20px;
-    font-size: clamp(22px, 3.2vw, 38px);
-    font-weight: 900;
-    letter-spacing: 0.5px;
-    text-align: center;
-    box-shadow: 0 6px 0 rgba(15, 23, 42, 0.35);
-    max-width: min(64vw, 780px);
-  }
-  button.btn {
-    background: #ffffff;
-    color: #0f172a;
-    border: 2px solid #0f172a;
-    border-radius: 12px;
-    padding: 8px 12px;
-    font-size: 14px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  button.btn:active { transform: translateY(2px); }
-  .touch-controls {
-    position: fixed;
-    left: 14px;
-    right: 14px;
-    bottom: 14px;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    pointer-events: none;
-    z-index: 12;
-  }
-  .touch-pad { display: flex; gap: 12px; pointer-events: auto; }
-  .tbtn {
-    width: 68px;
-    height: 68px;
-    border-radius: 20px;
-    background: rgba(15, 23, 42, 0.65);
-    color: #fff;
-    border: 3px solid rgba(255,255,255,0.65);
-    font-size: 26px;
-    font-weight: 900;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .tbtn.jump {
-    width: 86px;
-    border-radius: 26px;
-    background: rgba(245, 158, 11, 0.88);
-    color: #0f172a;
-    font-size: 20px;
-  }
-  .modal {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.72);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 30;
-    padding: 16px;
-  }
-  .modal.open { display: flex; }
-  .card {
-    background: #fff;
-    color: #0f172a;
-    border-radius: 22px;
-    padding: 22px;
-    width: min(520px, 94vw);
-    max-height: 86vh;
-    overflow: auto;
-    box-shadow: 0 18px 40px rgba(0,0,0,0.35);
-  }
-  .card h2 { margin: 0 0 10px; font-size: 24px; }
-  .grid-grades {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin: 12px 0;
-  }
-  .grid-grades button {
-    padding: 10px 6px;
-    border-radius: 12px;
-    border: 2px solid #cbd5e1;
-    background: #f8fafc;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .grid-grades button.active {
-    background: #0284c7;
-    color: #fff;
-    border-color: #0369a1;
-  }
-  .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-  input[type="text"] {
-    flex: 1;
-    min-width: 180px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    border: 2px solid #94a3b8;
-    font-size: 15px;
-  }
-  .overlay-start {
-    position: fixed;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(14,165,233,0.86), rgba(3,105,161,0.92));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 25;
-    padding: 16px;
-  }
-  .overlay-start.hidden { display: none; }
-  .start-box {
-    background: #fff;
-    border-radius: 26px;
-    padding: 28px 24px;
-    width: min(540px, 94vw);
-    text-align: center;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.35);
-  }
-  .start-box h1 { margin: 0 0 8px; font-size: clamp(28px, 4.5vw, 40px); color: #0369a1; }
-  .start-box p { margin: 0 0 18px; color: #334155; font-size: 15px; line-height: 1.5; }
-  .primary-btn {
-    background: #f59e0b;
-    color: #0f172a;
-    border: 3px solid #0f172a;
-    border-radius: 16px;
-    padding: 14px 28px;
-    font-size: 20px;
-    font-weight: 900;
-    cursor: pointer;
-  }
+  html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#6ec6ff; font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif; touch-action:none; user-select:none; }
+  canvas { display:block; width:100%; height:100%; background:#6ec6ff; }
+  .hud { position:fixed; top:12px; left:12px; right:12px; display:flex; gap:10px; align-items:flex-start; justify-content:space-between; pointer-events:none; z-index:10; }
+  .hud-group { display:flex; gap:8px; align-items:center; flex-wrap:wrap; pointer-events:auto; }
+  .pill { background:rgba(15,23,42,.84); color:#fff; border:2px solid rgba(255,255,255,.3); border-radius:14px; padding:7px 12px; font-size:15px; font-weight:700; }
+  .q-banner { background:rgba(15,23,42,.92); color:#fde047; border:3px solid #f59e0b; border-radius:18px; padding:10px 22px; font-size:clamp(22px,3.2vw,38px); font-weight:900; max-width:min(64vw,780px); text-align:center; box-shadow:0 6px 0 rgba(15,23,42,.35); }
+  .btn { background:#fff; color:#0f172a; border:2px solid #0f172a; border-radius:12px; padding:8px 12px; font-size:14px; font-weight:800; cursor:pointer; text-decoration:none; }
+  .touch { position:fixed; left:14px; right:14px; bottom:14px; display:flex; justify-content:space-between; pointer-events:none; z-index:12; }
+  .tpad { display:flex; gap:12px; pointer-events:auto; }
+  .tbtn { width:68px; height:68px; border-radius:20px; background:rgba(15,23,42,.68); color:#fff; border:3px solid rgba(255,255,255,.7); font-size:26px; font-weight:900; display:flex; align-items:center; justify-content:center; }
+  .tbtn.jump { width:88px; border-radius:26px; background:rgba(245,158,11,.9); color:#0f172a; font-size:20px; }
+  .modal,.start { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; z-index:25; padding:16px; }
+  .modal { background:rgba(15,23,42,.72); display:none; }
+  .modal.open { display:flex; }
+  .start { background:linear-gradient(180deg,rgba(14,165,233,.88),rgba(3,105,161,.94)); }
+  .start.hidden { display:none; }
+  .card { background:#fff; color:#0f172a; border-radius:24px; padding:24px; width:min(540px,94vw); max-height:86vh; overflow:auto; box-shadow:0 20px 50px rgba(0,0,0,.35); }
+  .grid-g { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0; }
+  .grid-g button { padding:10px 6px; border-radius:12px; border:2px solid #cbd5e1; background:#f8fafc; font-weight:800; cursor:pointer; }
+  .grid-g button.active { background:#0284c7; color:#fff; border-color:#0369a1; }
+  .row { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  input[type="text"] { flex:1; min-width:180px; padding:10px 12px; border-radius:10px; border:2px solid #94a3b8; font-size:15px; }
+  .primary { background:#f59e0b; color:#0f172a; border:3px solid #0f172a; border-radius:16px; padding:14px 28px; font-size:20px; font-weight:900; cursor:pointer; }
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
-
 <div class="hud">
   <div class="hud-group">
     <div class="pill" id="hudHearts">❤️❤️❤️</div>
@@ -201,50 +39,39 @@
     <div class="pill" id="hudKeys">🗝️ 0/1</div>
     <button class="btn" id="btnPick">選關</button>
   </div>
-  <div class="question-banner" id="hudQuestion">找答案等於 10 的門</div>
+  <div class="q-banner" id="hudQuestion">找等於 10 的門</div>
   <div class="hud-group">
     <button class="btn" id="btnRespawn">↺ 重生</button>
     <button class="btn" id="btnScroll">📜 精靈卷軸</button>
   </div>
 </div>
-
-<div class="touch-controls">
-  <div class="touch-pad">
-    <div class="tbtn" id="tLeft">←</div>
-    <div class="tbtn" id="tRight">→</div>
-  </div>
-  <div class="touch-pad">
-    <div class="tbtn jump" id="tJump">跳躍</div>
+<div class="touch">
+  <div class="tpad"><div class="tbtn" id="tLeft">←</div><div class="tbtn" id="tRight">→</div></div>
+  <div class="tpad"><div class="tbtn jump" id="tJump">跳躍</div></div>
+</div>
+<div class="start" id="startOverlay">
+  <div class="card" style="text-align:center;">
+    <h1 style="margin:0 0 8px;color:#0369a1;font-size:clamp(28px,4.5vw,40px);">🏝️ 天空島鑰匙冒險</h1>
+    <p style="margin:0 0 18px;color:#334155;line-height:1.6;">3 條命、中繼點旗幟、G1～G9 各 50 關與反套路陷阱。跟著發光小精靈收集鑰匙，走進正確的魔法門！</p>
+    <button class="primary" id="btnStart">開始冒險</button>
   </div>
 </div>
-
-<div class="overlay-start" id="startOverlay">
-  <div class="start-box">
-    <h1>🏝️ 天空島鑰匙冒險</h1>
-    <p>3 條命、中繼點旗幟、G1～G9 各 50 關（共 450 關）與隨年級遞增的反套路陷阱。撿完鑰匙後，走進正確的魔法門過關！</p>
-    <button class="primary-btn" id="btnStart">開始冒險</button>
-  </div>
-</div>
-
 <div class="modal" id="pickModal">
   <div class="card">
-    <h2>快速選關（G1～G9 × 50 關）</h2>
-    <div class="grid-grades" id="gradeButtons"></div>
+    <h2 style="margin:0 0 8px;">快速選關（G1～G9 × 50 關）</h2>
+    <div class="grid-g" id="gradeButtons"></div>
     <div class="row">
-      <input type="text" id="levelInput" placeholder="關卡編號 1～50（例如 1、10、25）" value="1">
+      <input type="text" id="levelInput" value="1" placeholder="關卡 1～50">
       <button class="btn" id="btnGoLevel">前往</button>
       <button class="btn" id="btnClosePick">關閉</button>
     </div>
   </div>
 </div>
-
 <div class="modal" id="scrollModal">
   <div class="card">
-    <h2>📜 因材網精靈卷軸</h2>
+    <h2 style="margin:0 0 8px;">📜 因材網精靈卷軸</h2>
     <p id="adlInfo">目前關卡對應因材網節點：https://adl.edu.tw/</p>
-    <div class="row">
-      <a class="btn" id="adlLink" href="https://adl.edu.tw/" target="_blank" rel="noopener">開啟因材網</a>
-    </div>
+    <div class="row"><a class="btn" id="adlLink" href="https://adl.edu.tw/" target="_blank" rel="noopener">開啟因材網</a></div>
     <div class="row">
       <input type="text" id="passInput" placeholder="輸入老師通關暗號（預設 ADL2026）">
       <button class="btn" id="btnUnlock">解鎖本關</button>
@@ -253,548 +80,97 @@
     <p id="passMsg" style="margin:8px 0 0;color:#0369a1;font-weight:700;"></p>
   </div>
 </div>
-
 <script>
-const MASTER_PASSCODE = 'ADL2026';
-const ADL_BASE_URL = 'https://adl.edu.tw/';
-const FIXED_DT = 1 / 60;
-const GRAVITY = 1580;
-const JUMP_V = -585;
-const DOUBLE_JUMP_V = -545;
-const MOVE_SPEED = 295;
-
-function mulberry32(seed) {
-  let a = seed >>> 0;
-  return function() {
-    a |= 0; a = (a + 0x6D2B79F5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+const MASTER_PASSCODE='ADL2026', ADL_BASE_URL='https://adl.edu.tw/', FIXED_DT=1/60, GRAVITY=1580, JUMP_V=-585, DOUBLE_JUMP_V=-545, MOVE_SPEED=295;
+function mulberry32(s){let a=s>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function buildQuestion(g,st){const r=mulberry32(g*1000+st*37),p=a=>a[Math.floor(r()*a.length)];
+  if(g===1){const t=8+(st%12),a=1+Math.floor(r()*(t-1));return{q:`找等於 ${t} 的門`,ans:`${a}+${t-a}`,wrong:[`${a+1}+${t-a}`,`${Math.max(1,a-1)}+${t-a}`]};}
+  if(g===2){const a=2+(st%8),b=2+Math.floor(r()*7);return{q:`找等於 ${a*b} 的門`,ans:`${a}×${b}`,wrong:[`${a}×${b+1}`,`${a+b}`]};}
+  if(g===3){const d=p([4,5,6,8]),n1=1+Math.floor(r()*(d-2)),n2=d-n1;return{q:'合起來是 1 的門',ans:`${n1}/${d}+${n2}/${d}`,wrong:[`${n1}/${d}+${Math.max(1,n2-1)}/${d}`,`${n1+n2}/${d*2}`]};}
+  if(g===4){const[a,b]=p([['1/2','2/4'],['1/3','2/6'],['2/5','4/10'],['3/4','6/8']]);return{q:`找與 ${a} 等值的門`,ans:b,wrong:['1/5','5/7']};}
+  if(g===5){const[a,b]=p([['0.5','50%'],['0.75','75%'],['0.25','25%'],['0.2','20%']]);return{q:`換算成百分率：${a}`,ans:b,wrong:['5%','7.5%']};}
+  if(g===6){const[a,b]=p([['12:18','2:3'],['8:12','2:3'],['15:20','3:4'],['10:25','2:5']]);return{q:`最簡整數比：${a}`,ans:b,wrong:['3:4','4:6']};}
+  if(g===7){const x=2+(st%9),c=3+Math.floor(r()*8);return{q:`解方程式 2x+${c}=${2*x+c}`,ans:`x=${x}`,wrong:[`x=${x+1}`,`x=${-x}`]};}
+  if(g===8){const[q,a]=p([['股 3,4 求斜邊','5'],['股 6,8 求斜邊','10'],['√81','9'],['√49','7']]);return{q,ans:a,wrong:['7','√7']};}
+  const h=1+(st%5),k=2+Math.floor(r()*5);return{q:`y=(x-${h})²+${k} 頂點`,ans:`(${h},${k})`,wrong:[`(-${h},${k})`,`(${h},-${k})`]};}
+function createLevel(g,st){const rng=mulberry32(g*9999+st*131),qd=buildQuestion(g,st),worldW=2100+g*120+(st%10)*60,baseY=500;
+  const platforms=[{x:0,y:baseY,w:320,h:48,kind:'solid'},{x:390,y:baseY-50,w:230,h:32,kind:'solid'},{x:700,y:baseY-10,w:220,h:28,kind:g>=3?'crumble':'solid',timer:0,broken:false},{x:1000,y:baseY-80,w:220,h:28,kind:'moving',baseX:1000,amp:95,speed:1.1+g*.12,phase:rng()*6},{x:worldW-560,y:baseY-20,w:560,h:48,kind:'solid'}];
+  let cx=1280;while(cx<worldW-640){const gap=95+Math.floor(rng()*55),w=Math.max(130,220-g*8),y=baseY-30-Math.floor(rng()*110),kind=g>=5&&rng()<.35?'crumble':(g>=2&&rng()<.35?'moving':'solid');platforms.push({x:cx,y,w,h:28,kind,baseX:cx,amp:70,speed:1+g*.1,phase:rng()*6,timer:0,broken:false});cx+=w+gap;}
+  const checkpoint={x:worldW*.52,y:baseY-110,active:false},keys=[{x:worldW*.45,y:baseY-170,taken:false}];
+  if(g>=8||st%10===0)keys.push({x:worldW-650,y:baseY-140,taken:false});
+  const spikes=[],sc=Math.min(8,Math.floor(g*.8)+(st%4));for(let i=0;i<sc;i++)spikes.push({x:520+i*((worldW-1250)/Math.max(1,sc)),y:baseY-22,w:36,h:22,troll:g>=4&&i%2===1});
+  const slimes=[],slc=Math.min(5,1+Math.floor(g/2));for(let i=0;i<slc;i++){const mx=420+i*320;slimes.push({x:mx+40,y:baseY-82,w:40,h:30,minX:mx,maxX:mx+160,vx:(65+g*12)*(i%2?-1:1),alive:true});}
+  const opts=[qd.ans,...qd.wrong],slots=[{x:worldW-470,y:baseY-135},{x:worldW-310,y:baseY-195},{x:worldW-155,y:baseY-120}],ci=Math.floor(rng()*3);
+  const doors=slots.map((s,i)=>({x:s.x,y:s.y,w:112,h:118,label:i===ci?opts[0]:opts[i===0?ci:i],correct:i===ci,bounce:0}));
+  const clouds=Array.from({length:12},(_,i)=>({x:i*340+80,y:70+(i%3)*75,r:34+(i%3)*12,spd:12+(i%4)*5}));
+  return{grade:g,stage:st,code:`G${g}-${String(st).padStart(2,'0')}`,worldW,baseY,q:qd.q,platforms,checkpoint,keys,spikes,slimes,doors,clouds};}
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:false});
+let viewW=1280,viewH=720,dpr=1,cachedSky=null;
+function resize(){dpr=Math.min(window.devicePixelRatio||1,1.5);viewW=innerWidth;viewH=innerHeight;canvas.width=viewW*dpr;canvas.height=viewH*dpr;cachedSky=ctx.createLinearGradient(0,0,0,viewH);cachedSky.addColorStop(0,'#38bdf8');cachedSky.addColorStop(.62,'#bae6fd');cachedSky.addColorStop(1,'#fef9c3');}
+addEventListener('resize',resize);resize();
+const state={grade:1,stage:1,hearts:3,level:null,player:{x:80,y:400,w:34,h:44,vx:0,vy:0,facing:1,onGround:false,coyote:0,jumpBuf:0,jumpsLeft:2,invuln:0},spawn:{x:80,y:400},camX:0,toast:'',toastTimer:0,running:false,time:0};
+const scarf=Array.from({length:6},()=>({x:80,y:420}));
+const keysInput={left:false,right:false,jumpPressed:false};
+addEventListener('keydown',e=>{if(e.code==='ArrowLeft'||e.code==='KeyA')keysInput.left=true;if(e.code==='ArrowRight'||e.code==='KeyD')keysInput.right=true;if((e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')&&!e.repeat)keysInput.jumpPressed=true;});
+addEventListener('keyup',e=>{if(e.code==='ArrowLeft'||e.code==='KeyA')keysInput.left=false;if(e.code==='ArrowRight'||e.code==='KeyD')keysInput.right=false;});
+function bindTouch(id,d,u){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();d();});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,u));}
+bindTouch('tLeft',()=>keysInput.left=true,()=>keysInput.left=false);bindTouch('tRight',()=>keysInput.right=true,()=>keysInput.right=false);bindTouch('tJump',()=>keysInput.jumpPressed=true,()=>{});
+function showToast(m,s=1.4){state.toast=m;state.toastTimer=s;}
+function loadLevel(g,st,full=true){state.grade=Math.max(1,Math.min(9,g));state.stage=Math.max(1,Math.min(50,st));state.level=createLevel(state.grade,state.stage);if(full)state.hearts=3;state.spawn={x:80,y:state.level.baseY-90};respawnAtCheckpoint(false);updateHud();}
+function respawnAtCheckpoint(cost){if(cost){state.hearts-=1;if(state.hearts<=0){showToast('愛心用完！本關重新開始',1.8);loadLevel(state.grade,state.stage,true);return;}showToast('回到中繼點！',1.1);}const p=state.player;p.x=state.spawn.x;p.y=state.spawn.y;p.vx=0;p.vy=0;p.jumpsLeft=2;p.invuln=1;scarf.forEach(s=>{s.x=p.x;s.y=p.y+22;});state.level.platforms.forEach(pl=>{if(pl.kind==='crumble'){pl.broken=false;pl.timer=0;}});}
+function updateHud(){document.getElementById('hudHearts').textContent='❤️'.repeat(Math.max(0,state.hearts))+'🖤'.repeat(Math.max(0,3-state.hearts));document.getElementById('hudLevel').textContent=state.level.code;document.getElementById('hudKeys').textContent=`🗝️ ${state.level.keys.filter(k=>k.taken).length}/${state.level.keys.length}`;document.getElementById('hudQuestion').textContent=state.level.q;document.getElementById('adlInfo').textContent=`目前關卡 ${state.level.code} 對應因材網節點：${ADL_BASE_URL}`;}
+function stepPhysics(dt){if(!state.running||!state.level)return;const lvl=state.level,p=state.player;state.time+=dt;if(state.toastTimer>0)state.toastTimer-=dt;if(p.invuln>0)p.invuln-=dt;
+  for(const pl of lvl.platforms){if(pl.kind==='moving'){const px=pl.x;pl.phase+=dt*pl.speed;pl.x=pl.baseX+Math.sin(pl.phase)*pl.amp;if(p.onGround&&p.x+p.w>pl.x&&p.x<pl.x+pl.w&&Math.abs(p.y+p.h-pl.y)<8)p.x+=pl.x-px;}else if(pl.kind==='crumble'&&pl.broken){pl.timer+=dt;if(pl.timer>2.4){pl.broken=false;pl.timer=0;}}}
+  const dir=(keysInput.right?1:0)-(keysInput.left?1:0);if(dir)p.facing=dir;p.vx=dir*MOVE_SPEED;
+  if(keysInput.jumpPressed){p.jumpBuf=.15;keysInput.jumpPressed=false;}else p.jumpBuf=Math.max(0,p.jumpBuf-dt);
+  p.coyote=p.onGround?.15:Math.max(0,p.coyote-dt);
+  if(p.jumpBuf>0){if(p.coyote>0){p.vy=JUMP_V;p.onGround=false;p.coyote=0;p.jumpBuf=0;p.jumpsLeft=1;}else if(p.jumpsLeft>0){p.vy=DOUBLE_JUMP_V;p.jumpsLeft-=1;p.jumpBuf=0;}}
+  const prevB=p.y+p.h;p.vy+=GRAVITY*dt;p.x=Math.max(0,Math.min(lvl.worldW-p.w,p.x+p.vx*dt));p.y+=p.vy*dt;p.onGround=false;
+  if(p.vy>=0)for(const pl of lvl.platforms){if(pl.kind==='crumble'&&pl.broken)continue;if(p.x+p.w>pl.x+6&&p.x<pl.x+pl.w-6&&prevB<=pl.y+12&&p.y+p.h>=pl.y){p.y=pl.y-p.h;p.vy=0;p.onGround=true;p.jumpsLeft=2;if(pl.kind==='crumble'){pl.timer+=dt;if(pl.timer>.65){pl.broken=true;pl.timer=0;}}break;}}
+  let anchorX=p.x+p.w/2-p.facing*10,anchorY=p.y+24;for(const s of scarf){s.x+=(anchorX-s.x)*.38;s.y+=(anchorY-s.y)*.38+Math.sin(state.time*9)*0.4;anchorX=s.x-p.facing*6;anchorY=s.y;}
+  if(!lvl.checkpoint.active&&Math.hypot(p.x+p.w/2-lvl.checkpoint.x,p.y+p.h/2-lvl.checkpoint.y)<52){lvl.checkpoint.active=true;state.spawn={x:lvl.checkpoint.x-16,y:lvl.checkpoint.y-44};showToast('🚩 中繼點已啟動！',1.2);}
+  let kc=false;for(const k of lvl.keys)if(!k.taken&&Math.hypot(p.x+p.w/2-k.x,p.y+p.h/2-k.y)<36){k.taken=true;kc=true;showToast('🗝️ 拿到鑰匙！',1.1);}if(kc)updateHud();
+  for(const s of lvl.slimes){if(!s.alive)continue;s.x+=s.vx*dt;if(s.x<s.minX){s.x=s.minX;s.vx=Math.abs(s.vx);}if(s.x>s.maxX){s.x=s.maxX;s.vx=-Math.abs(s.vx);}if(p.x+p.w>s.x&&p.x<s.x+s.w&&p.y+p.h>s.y&&p.y<s.y+s.h){if(p.vy>0&&prevB<=s.y+16){s.alive=false;p.vy=-440;showToast('踩扁史萊姆！',.9);}else if(p.invuln<=0){respawnAtCheckpoint(true);return;}}}
+  for(const sp of lvl.spikes)if(p.invuln<=0&&p.x+p.w>sp.x+4&&p.x<sp.x+sp.w-4&&p.y+p.h>sp.y+4){respawnAtCheckpoint(true);return;}
+  if(p.y>lvl.baseY+280){respawnAtCheckpoint(true);return;}
+  const allK=lvl.keys.every(k=>k.taken);
+  for(const d of lvl.doors){if(d.bounce>0)d.bounce=Math.max(0,d.bounce-dt);if(p.x+p.w>d.x&&p.x<d.x+d.w&&p.y+p.h>d.y&&p.y<d.y+d.h){if(!allK){p.vx=-220;p.vy=-260;d.bounce=.35;showToast('還差鑰匙才能開門！',1.1);}else if(d.correct){showToast(`🎉 ${lvl.code} 過關！`,1.4);loadLevel(state.stage<50?state.grade:Math.min(9,state.grade+1),state.stage<50?state.stage+1:1,false);return;}else{p.vx=-260;p.vy=-340;d.bounce=.45;showToast('這扇門不對，再算一次！',1.3);}}}
+  state.camX+=(Math.max(0,Math.min(lvl.worldW-viewW,p.x-viewW*.35))-state.camX)*.14;}
+function drawCloud(x,y,r){ctx.fillStyle='rgba(255,255,255,.82)';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.arc(x+r*.8,y+4,r*.72,0,Math.PI*2);ctx.arc(x-r*.8,y+6,r*.65,0,Math.PI*2);ctx.fill();}
+function render(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle=cachedSky;ctx.fillRect(0,0,viewW,viewH);const lvl=state.level;if(!lvl)return;
+  ctx.save();try{ctx.translate(-state.camX*.35,0);for(const c of lvl.clouds)drawCloud((c.x+state.time*c.spd)%(lvl.worldW*.45),c.y,c.r);ctx.restore();}finally{}
+  ctx.save();try{ctx.translate(-state.camX,0);
+    for(const pl of lvl.platforms){if(pl.kind==='crumble'&&pl.broken)continue;
+      if(pl.kind==='moving'){drawCloud(pl.x+24,pl.y+14,22);drawCloud(pl.x+pl.w-24,pl.y+14,22);ctx.fillStyle='#f8fafc';ctx.beginPath();ctx.roundRect(pl.x,pl.y,pl.w,pl.h,14);ctx.fill();}
+      else if(pl.kind==='crumble'){ctx.fillStyle='#fde68a';ctx.strokeStyle='#d97706';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(pl.x,pl.y,pl.w,pl.h,10);ctx.fill();ctx.stroke();}
+      else{ctx.fillStyle='#78350f';ctx.beginPath();ctx.roundRect(pl.x,pl.y+8,pl.w,pl.h,14);ctx.fill();ctx.fillStyle='#4ade80';ctx.beginPath();ctx.roundRect(pl.x-3,pl.y,pl.w+6,15,10);ctx.fill();}}
+    ctx.fillStyle='#334155';ctx.fillRect(lvl.checkpoint.x,lvl.checkpoint.y-58,5,58);ctx.fillStyle=lvl.checkpoint.active?'#22c55e':'#94a3b8';ctx.beginPath();ctx.moveTo(lvl.checkpoint.x+5,lvl.checkpoint.y-58);ctx.lineTo(lvl.checkpoint.x+46,lvl.checkpoint.y-42);ctx.lineTo(lvl.checkpoint.x+5,lvl.checkpoint.y-26);ctx.closePath();ctx.fill();
+    for(const k of lvl.keys){if(k.taken)continue;const bob=Math.sin(state.time*5)*5;ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(k.x,k.y+bob,12,0,Math.PI*2);ctx.fill();ctx.fillRect(k.x+8,k.y+bob-2,14,5);}
+    for(const sp of lvl.spikes){ctx.fillStyle=sp.troll?'#ef4444':'#475569';ctx.beginPath();ctx.moveTo(sp.x,sp.y+sp.h);ctx.lineTo(sp.x+sp.w/2,sp.y);ctx.lineTo(sp.x+sp.w,sp.y+sp.h);ctx.closePath();ctx.fill();}
+    for(const s of lvl.slimes){if(!s.alive)continue;ctx.fillStyle='#a855f7';ctx.beginPath();ctx.roundRect(s.x,s.y,s.w,s.h,14);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(s.x+8,s.y+9,6,6);ctx.fillRect(s.x+24,s.y+9,6,6);}
+    for(const d of lvl.doors){const ox=d.bounce>0?Math.sin(d.bounce*50)*8:0;ctx.fillStyle='#5b21b6';ctx.beginPath();ctx.roundRect(d.x+ox,d.y,d.w,d.h,[34,34,6,6]);ctx.fill();ctx.strokeStyle='#fde047';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#fef08a';ctx.font='900 22px "Noto Sans TC",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(d.label,d.x+ox+d.w/2,d.y+d.h/2);}
+    const p=state.player;
+    ctx.strokeStyle='#f97316';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();scarf.forEach((s,i)=>i?ctx.lineTo(s.x,s.y):ctx.moveTo(s.x,s.y));ctx.stroke();
+    ctx.fillStyle=p.invuln>0&&Math.floor(state.time*16)%2?'#fde047':'#2563eb';ctx.beginPath();ctx.roundRect(p.x+4,p.y+18,p.w-8,p.h-18,10);ctx.fill();
+    ctx.fillStyle='#fed7aa';ctx.beginPath();ctx.arc(p.x+p.w/2,p.y+14,13,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#0f172a';ctx.beginPath();ctx.arc(p.x+p.w/2+p.facing*5,p.y+13,2.5,0,Math.PI*2);ctx.fill();
+    const fx=p.x-p.facing*34,fy=p.y-12+Math.sin(state.time*6)*8;ctx.fillStyle='#fef08a';ctx.beginPath();ctx.arc(fx,fy,8,0,Math.PI*2);ctx.fill();
+  }finally{ctx.restore();}
+  if(state.toastTimer>0&&state.toast){ctx.fillStyle='rgba(15,23,42,.88)';ctx.beginPath();ctx.roundRect(viewW/2-195,92,390,44,14);ctx.fill();ctx.fillStyle='#fff';ctx.font='800 20px "Noto Sans TC",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(state.toast,viewW/2,114);}
 }
-
-function buildQuestion(grade, stage) {
-  const r = mulberry32(grade * 1000 + stage * 37);
-  const pick = (arr) => arr[Math.floor(r() * arr.length)];
-  if (grade === 1) {
-    const target = 8 + (stage % 12);
-    const a = 1 + Math.floor(r() * (target - 1));
-    const b = target - a;
-    return { q: `找等於 ${target} 的門`, ans: `${a}+${b}`, wrong: [`${a+1}+${b}`, `${Math.max(1,a-1)}+${b}`] };
-  }
-  if (grade === 2) {
-    const a = 2 + (stage % 8);
-    const b = 2 + Math.floor(r() * 7);
-    const t = a * b;
-    return { q: `找等於 ${t} 的門`, ans: `${a}×${b}`, wrong: [`${a}×${b+1}`, `${a+b}`] };
-  }
-  if (grade === 3) {
-    const d = pick([4, 5, 6, 8]);
-    const n1 = 1 + Math.floor(r() * (d - 2));
-    const n2 = d - n1;
-    return { q: `合起來是 1 的門`, ans: `${n1}/${d}+${n2}/${d}`, wrong: [`${n1}/${d}+${Math.max(1,n2-1)}/${d}`, `${n1+n2}/${d*2}`] };
-  }
-  if (grade === 4) {
-    const pairs = [['1/2','2/4'],['1/3','2/6'],['2/5','4/10'],['3/4','6/8']];
-    const [a, b] = pick(pairs);
-    return { q: `找與 ${a} 等值的門`, ans: b, wrong: ['1/5', '5/7'] };
-  }
-  if (grade === 5) {
-    const pool = [['0.5','50%'],['0.75','75%'],['0.25','25%'],['0.2','20%']];
-    const [a, b] = pick(pool);
-    return { q: `換算成百分率：${a}`, ans: b, wrong: ['5%', '7.5%'] };
-  }
-  if (grade === 6) {
-    const pool = [['12:18','2:3'],['8:12','2:3'],['15:20','3:4'],['10:25','2:5']];
-    const [a, b] = pick(pool);
-    return { q: `最簡整數比：${a}`, ans: b, wrong: ['3:4', '4:6'] };
-  }
-  if (grade === 7) {
-    const x = 2 + (stage % 9);
-    const c = 3 + Math.floor(r() * 8);
-    return { q: `解方程式 2x+${c}=${2*x+c}`, ans: `x=${x}`, wrong: [`x=${x+1}`, `x=${-x}`] };
-  }
-  if (grade === 8) {
-    const pool = [['股 3,4 求斜邊','5'],['股 6,8 求斜邊','10'],['√81','9'],['√49','7']];
-    const [q, a] = pick(pool);
-    return { q, ans: a, wrong: ['7', '√7'] };
-  }
-  const h = 1 + (stage % 5);
-  const k = 2 + Math.floor(r() * 5);
-  return { q: `y=(x-${h})²+${k} 頂點`, ans: `(${h},${k})`, wrong: [`(-${h},${k})`, `(${h},-${k})`] };
-}
-
-function createLevel(grade, stage) {
-  const rng = mulberry32(grade * 9999 + stage * 131);
-  const qData = buildQuestion(grade, stage);
-  const worldW = 2100 + grade * 120 + (stage % 10) * 60;
-  const baseY = 500;
-  const platforms = [
-    { x: 0, y: baseY, w: 320, h: 44, kind: 'solid' },
-    { x: 390, y: baseY - 50, w: 230, h: 28, kind: 'solid' },
-    { x: 700, y: baseY - 10, w: 220, h: 26, kind: grade >= 3 ? 'crumble' : 'solid', timer: 0, broken: false },
-    { x: 1000, y: baseY - 80, w: 220, h: 26, kind: 'moving', baseX: 1000, amp: 95, speed: 1.1 + grade * 0.12, phase: rng() * 6 },
-    { x: worldW - 560, y: baseY - 20, w: 560, h: 44, kind: 'solid' }
-  ];
-  let curX = 1280;
-  while (curX < worldW - 640) {
-    const gap = 95 + Math.floor(rng() * 55);
-    const w = Math.max(130, 220 - grade * 8);
-    const y = baseY - 30 - Math.floor(rng() * 110);
-    const kind = grade >= 5 && rng() < 0.35 ? 'crumble' : (grade >= 2 && rng() < 0.35 ? 'moving' : 'solid');
-    platforms.push({ x: curX, y, w, h: 26, kind, baseX: curX, amp: 70, speed: 1 + grade * 0.1, phase: rng() * 6, timer: 0, broken: false });
-    curX += w + gap;
-  }
-  const checkpoint = { x: worldW * 0.52, y: baseY - 110, active: false };
-  const keys = [{ x: worldW * 0.45, y: baseY - 170, taken: false }];
-  if (grade >= 8 || stage % 10 === 0) {
-    keys.push({ x: worldW - 650, y: baseY - 140, taken: false });
-  }
-  const spikes = [];
-  const spikeCount = Math.min(8, Math.floor(grade * 0.8) + (stage % 4));
-  for (let i = 0; i < spikeCount; i++) {
-    const sx = 520 + i * ((worldW - 1250) / Math.max(1, spikeCount));
-    spikes.push({ x: sx, y: baseY - 22, w: 36, h: 22, troll: grade >= 4 && i % 2 === 1, triggered: false });
-  }
-  const slimes = [];
-  const slimeCount = Math.min(5, 1 + Math.floor(grade / 2));
-  for (let i = 0; i < slimeCount; i++) {
-    const minX = 420 + i * 320;
-    slimes.push({ x: minX + 40, y: baseY - 82, w: 38, h: 30, minX, maxX: minX + 160, vx: (65 + grade * 12) * (i % 2 ? -1 : 1), alive: true });
-  }
-  const doorOptions = [qData.ans, ...qData.wrong];
-  const slots = [
-    { x: worldW - 470, y: baseY - 135 },
-    { x: worldW - 310, y: baseY - 195 },
-    { x: worldW - 155, y: baseY - 120 }
-  ];
-  const correctIdx = Math.floor(rng() * 3);
-  const doors = slots.map((s, idx) => ({
-    x: s.x, y: s.y, w: 108, h: 115,
-    label: idx === correctIdx ? doorOptions[0] : doorOptions[idx === 0 ? correctIdx : idx],
-    correct: idx === correctIdx,
-    bounce: 0
-  }));
-  return { grade, stage, code: `G${grade}-${String(stage).padStart(2,'0')}`, worldW, baseY, q: qData.q, platforms, checkpoint, keys, spikes, slimes, doors };
-}
-
-const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d', { alpha: false });
-let viewW = 1280, viewH = 720, dpr = 1, cachedSky = null;
-
-function resize() {
-  dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-  viewW = window.innerWidth;
-  viewH = window.innerHeight;
-  canvas.width = Math.floor(viewW * dpr);
-  canvas.height = Math.floor(viewH * dpr);
-  cachedSky = ctx.createLinearGradient(0, 0, 0, viewH);
-  cachedSky.addColorStop(0, '#38bdf8');
-  cachedSky.addColorStop(0.65, '#bae6fd');
-  cachedSky.addColorStop(1, '#fef9c3');
-}
-window.addEventListener('resize', resize);
-resize();
-
-const state = {
-  grade: 1,
-  stage: 1,
-  hearts: 3,
-  level: null,
-  player: { x: 80, y: 400, w: 34, h: 44, vx: 0, vy: 0, onGround: false, coyote: 0, jumpBuf: 0, jumpsLeft: 2, invuln: 0 },
-  spawn: { x: 80, y: 400 },
-  camX: 0,
-  toast: '',
-  toastTimer: 0,
-  running: false
-};
-
-const keysInput = { left: false, right: false, jumpPressed: false };
-window.addEventListener('keydown', (e) => {
-  if (e.code === 'ArrowLeft' || e.code === 'KeyA') keysInput.left = true;
-  if (e.code === 'ArrowRight' || e.code === 'KeyD') keysInput.right = true;
-  if ((e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') && !e.repeat) keysInput.jumpPressed = true;
-});
-window.addEventListener('keyup', (e) => {
-  if (e.code === 'ArrowLeft' || e.code === 'KeyA') keysInput.left = false;
-  if (e.code === 'ArrowRight' || e.code === 'KeyD') keysInput.right = false;
-});
-function bindTouch(id, onDown, onUp) {
-  const el = document.getElementById(id);
-  el.addEventListener('pointerdown', (e) => { e.preventDefault(); onDown(); });
-  el.addEventListener('pointerup', onUp);
-  el.addEventListener('pointercancel', onUp);
-  el.addEventListener('pointerleave', onUp);
-}
-bindTouch('tLeft', () => keysInput.left = true, () => keysInput.left = false);
-bindTouch('tRight', () => keysInput.right = true, () => keysInput.right = false);
-bindTouch('tJump', () => keysInput.jumpPressed = true, () => {});
-
-function showToast(msg, sec = 1.4) {
-  state.toast = msg;
-  state.toastTimer = sec;
-}
-
-function loadLevel(grade, stage, fullReset = true) {
-  state.grade = Math.max(1, Math.min(9, grade));
-  state.stage = Math.max(1, Math.min(50, stage));
-  state.level = createLevel(state.grade, state.stage);
-  if (fullReset) state.hearts = 3;
-  state.spawn = { x: 80, y: state.level.baseY - 90 };
-  respawnAtCheckpoint(false);
-  updateHud();
-}
-
-function respawnAtCheckpoint(costHeart) {
-  if (costHeart) {
-    state.hearts -= 1;
-    if (state.hearts <= 0) {
-      showToast('愛心用完！本關重新開始', 1.8);
-      loadLevel(state.grade, state.stage, true);
-      return;
-    }
-    showToast('回到中繼點！', 1.1);
-  }
-  const p = state.player;
-  p.x = state.spawn.x;
-  p.y = state.spawn.y;
-  p.vx = 0;
-  p.vy = 0;
-  p.jumpsLeft = 2;
-  p.invuln = 1.0;
-  for (const pl of state.level.platforms) {
-    if (pl.kind === 'crumble') { pl.broken = false; pl.timer = 0; }
-  }
-}
-
-function updateHud() {
-  document.getElementById('hudHearts').textContent = '❤️'.repeat(Math.max(0, state.hearts)) + '🖤'.repeat(Math.max(0, 3 - state.hearts));
-  document.getElementById('hudLevel').textContent = state.level.code;
-  const taken = state.level.keys.filter(k => k.taken).length;
-  document.getElementById('hudKeys').textContent = `🗝️ ${taken}/${state.level.keys.length}`;
-  document.getElementById('hudQuestion').textContent = state.level.q;
-  document.getElementById('adlInfo').textContent = `目前關卡 ${state.level.code} 對應因材網節點：${ADL_BASE_URL}`;
-}
-
-function stepPhysics(dt) {
-  if (!state.running || !state.level) return;
-  const lvl = state.level;
-  const p = state.player;
-
-  if (state.toastTimer > 0) state.toastTimer -= dt;
-  if (p.invuln > 0) p.invuln -= dt;
-
-  // 移動雲與脆皮雲
-  for (const pl of lvl.platforms) {
-    if (pl.kind === 'moving') {
-      const prevX = pl.x;
-      pl.phase += dt * pl.speed;
-      pl.x = pl.baseX + Math.sin(pl.phase) * pl.amp;
-      const dx = pl.x - prevX;
-      if (p.onGround && p.x + p.w > pl.x && p.x < pl.x + pl.w && Math.abs((p.y + p.h) - pl.y) < 8) {
-        p.x += dx;
-      }
-    } else if (pl.kind === 'crumble' && pl.broken) {
-      pl.timer += dt;
-      if (pl.timer > 2.4) { pl.broken = false; pl.timer = 0; }
-    }
-  }
-
-  const dir = (keysInput.right ? 1 : 0) - (keysInput.left ? 1 : 0);
-  p.vx = dir * MOVE_SPEED;
-  if (keysInput.jumpPressed) {
-    p.jumpBuf = 0.15;
-    keysInput.jumpPressed = false;
-  } else {
-    p.jumpBuf = Math.max(0, p.jumpBuf - dt);
-  }
-  p.coyote = p.onGround ? 0.15 : Math.max(0, p.coyote - dt);
-
-  if (p.jumpBuf > 0) {
-    if (p.coyote > 0) {
-      p.vy = JUMP_V;
-      p.onGround = false;
-      p.coyote = 0;
-      p.jumpBuf = 0;
-      p.jumpsLeft = 1;
-    } else if (p.jumpsLeft > 0) {
-      p.vy = DOUBLE_JUMP_V;
-      p.jumpsLeft -= 1;
-      p.jumpBuf = 0;
-    }
-  }
-
-  const prevBottom = p.y + p.h;
-  p.vy += GRAVITY * dt;
-  p.x = Math.max(0, Math.min(lvl.worldW - p.w, p.x + p.vx * dt));
-  p.y += p.vy * dt;
-  p.onGround = false;
-
-  // 嚴格單向浮島碰撞
-  if (p.vy >= 0) {
-    for (const pl of lvl.platforms) {
-      if (pl.kind === 'crumble' && pl.broken) continue;
-      if (p.x + p.w > pl.x + 6 && p.x < pl.x + pl.w - 6) {
-        if (prevBottom <= pl.y + 12 && p.y + p.h >= pl.y) {
-          p.y = pl.y - p.h;
-          p.vy = 0;
-          p.onGround = true;
-          p.jumpsLeft = 2;
-          if (pl.kind === 'crumble') {
-            pl.timer += dt;
-            if (pl.timer > 0.65) { pl.broken = true; pl.timer = 0; }
-          }
-          break;
-        }
-      }
-    }
-  }
-
-  // 中繼點旗幟
-  const cp = lvl.checkpoint;
-  if (!cp.active && Math.hypot((p.x + p.w/2) - cp.x, (p.y + p.h/2) - cp.y) < 52) {
-    cp.active = true;
-    state.spawn = { x: cp.x - 16, y: cp.y - 44 };
-    showToast('🚩 中繼點已啟動！', 1.2);
-  }
-
-  // 鑰匙
-  let keyChanged = false;
-  for (const k of lvl.keys) {
-    if (!k.taken && Math.hypot((p.x + p.w/2) - k.x, (p.y + p.h/2) - k.y) < 36) {
-      k.taken = true;
-      keyChanged = true;
-      showToast('🗝️ 拿到鑰匙！', 1.1);
-    }
-  }
-  if (keyChanged) updateHud();
-
-  // 史萊姆
-  for (const s of lvl.slimes) {
-    if (!s.alive) continue;
-    s.x += s.vx * dt;
-    if (s.x < s.minX) { s.x = s.minX; s.vx = Math.abs(s.vx); }
-    if (s.x > s.maxX) { s.x = s.maxX; s.vx = -Math.abs(s.vx); }
-    if (p.x + p.w > s.x && p.x < s.x + s.w && p.y + p.h > s.y && p.y < s.y + s.h) {
-      if (p.vy > 0 && prevBottom <= s.y + 16) {
-        s.alive = false;
-        p.vy = -440;
-        showToast('踩扁史萊姆！', 0.9);
-      } else if (p.invuln <= 0) {
-        respawnAtCheckpoint(true);
-        return;
-      }
-    }
-  }
-
-  // 陷阱尖刺
-  for (const sp of lvl.spikes) {
-    const dist = Math.abs((p.x + p.w/2) - (sp.x + sp.w/2));
-    if (sp.troll && dist < 120) sp.triggered = true;
-    if (p.invuln <= 0 && p.x + p.w > sp.x + 4 && p.x < sp.x + sp.w - 4 && p.y + p.h > sp.y + 4) {
-      respawnAtCheckpoint(true);
-      return;
-    }
-  }
-
-  // 掉落底部
-  if (p.y > lvl.baseY + 280) {
-    respawnAtCheckpoint(true);
-    return;
-  }
-
-  // 魔法門
-  const allKeys = lvl.keys.every(k => k.taken);
-  for (const d of lvl.doors) {
-    if (d.bounce > 0) d.bounce = Math.max(0, d.bounce - dt);
-    if (p.x + p.w > d.x && p.x < d.x + d.w && p.y + p.h > d.y && p.y < d.y + d.h) {
-      if (!allKeys) {
-        p.vx = -220;
-        p.vy = -260;
-        d.bounce = 0.35;
-        showToast('還差鑰匙才能開門！', 1.1);
-      } else if (d.correct) {
-        showToast(`🎉 ${lvl.code} 過關！`, 1.4);
-        const nextStage = state.stage < 50 ? state.stage + 1 : 1;
-        const nextGrade = state.stage < 50 ? state.grade : Math.min(9, state.grade + 1);
-        loadLevel(nextGrade, nextStage, false);
-        return;
-      } else {
-        p.vx = -260;
-        p.vy = -340;
-        d.bounce = 0.45;
-        showToast('這扇門不對，再算一次！', 1.3);
-      }
-    }
-  }
-
-  const targetCam = Math.max(0, Math.min(lvl.worldW - viewW, p.x - viewW * 0.35));
-  state.camX += (targetCam - state.camX) * 0.14;
-}
-
-function render() {
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.globalAlpha = 1;
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.clearRect(0, 0, viewW, viewH);
-  ctx.fillStyle = cachedSky;
-  ctx.fillRect(0, 0, viewW, viewH);
-
-  const lvl = state.level;
-  if (!lvl) return;
-
-  ctx.save();
-  try {
-    ctx.translate(-state.camX, 0);
-
-    // 平台
-    for (const pl of lvl.platforms) {
-      if (pl.kind === 'crumble' && pl.broken) continue;
-      ctx.fillStyle = pl.kind === 'moving' ? '#ffffff' : (pl.kind === 'crumble' ? '#fde68a' : '#854d0e');
-      ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
-      if (pl.kind === 'solid') {
-        ctx.fillStyle = '#22c55e';
-        ctx.fillRect(pl.x, pl.y, pl.w, 10);
-      }
-    }
-
-    // 中繼點旗幟
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(lvl.checkpoint.x, lvl.checkpoint.y - 54, 5, 54);
-    ctx.fillStyle = lvl.checkpoint.active ? '#22c55e' : '#94a3b8';
-    ctx.beginPath();
-    ctx.moveTo(lvl.checkpoint.x + 5, lvl.checkpoint.y - 54);
-    ctx.lineTo(lvl.checkpoint.x + 42, lvl.checkpoint.y - 40);
-    ctx.lineTo(lvl.checkpoint.x + 5, lvl.checkpoint.y - 26);
-    ctx.closePath();
-    ctx.fill();
-
-    // 鑰匙
-    for (const k of lvl.keys) {
-      if (k.taken) continue;
-      ctx.fillStyle = '#facc15';
-      ctx.beginPath();
-      ctx.arc(k.x, k.y, 12, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // 尖刺
-    for (const sp of lvl.spikes) {
-      ctx.fillStyle = sp.troll ? '#dc2626' : '#475569';
-      ctx.beginPath();
-      ctx.moveTo(sp.x, sp.y + sp.h);
-      ctx.lineTo(sp.x + sp.w / 2, sp.y);
-      ctx.lineTo(sp.x + sp.w, sp.y + sp.h);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // 史萊姆
-    for (const s of lvl.slimes) {
-      if (!s.alive) continue;
-      ctx.fillStyle = '#a855f7';
-      ctx.beginPath();
-      ctx.roundRect(s.x, s.y, s.w, s.h, 12);
-      ctx.fill();
-    }
-
-    // 魔法門（放大字級）
-    for (const d of lvl.doors) {
-      const offX = d.bounce > 0 ? Math.sin(d.bounce * 50) * 8 : 0;
-      ctx.fillStyle = '#7c3aed';
-      ctx.beginPath();
-      ctx.roundRect(d.x + offX, d.y, d.w, d.h, [28, 28, 4, 4]);
-      ctx.fill();
-      ctx.fillStyle = '#fef08a';
-      ctx.font = '900 22px "Noto Sans TC", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(d.label, d.x + offX + d.w / 2, d.y + d.h / 2);
-    }
-
-    // 玩家
-    const p = state.player;
-    ctx.fillStyle = p.invuln > 0 ? '#fde047' : '#ef4444';
-    ctx.beginPath();
-    ctx.roundRect(p.x, p.y, p.w, p.h, 10);
-    ctx.fill();
-  } finally {
-    ctx.restore();
-  }
-
-  if (state.toastTimer > 0 && state.toast) {
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-    ctx.beginPath();
-    ctx.roundRect(viewW / 2 - 190, 92, 380, 44, 14);
-    ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.font = '800 20px "Noto Sans TC", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(state.toast, viewW / 2, 114);
-  }
-}
-
-let lastTime = performance.now();
-let acc = 0;
-function loop(now) {
-  const frameDt = Math.min(0.05, (now - lastTime) / 1000);
-  lastTime = now;
-  acc += frameDt;
-  while (acc >= FIXED_DT) {
-    stepPhysics(FIXED_DT);
-    acc -= FIXED_DT;
-  }
-  render();
-  requestAnimationFrame(loop);
-}
-
-// UI 綁定
-const gradeButtonsEl = document.getElementById('gradeButtons');
-for (let g = 1; g <= 9; g++) {
-  const b = document.createElement('button');
-  b.textContent = g <= 6 ? `國小 ${g} 年級` : `國中 ${g} 年級`;
-  b.dataset.g = g;
-  b.onclick = () => {
-    state.grade = g;
-    [...gradeButtonsEl.children].forEach(x => x.classList.toggle('active', Number(x.dataset.g) === g));
-  };
-  gradeButtonsEl.appendChild(b);
-}
-document.getElementById('btnStart').onclick = () => {
-  document.getElementById('startOverlay').classList.add('hidden');
-  state.running = true;
-};
-document.getElementById('btnRespawn').onclick = () => respawnAtCheckpoint(false);
-document.getElementById('btnPick').onclick = () => {
-  [...gradeButtonsEl.children].forEach(x => x.classList.toggle('active', Number(x.dataset.g) === state.grade));
-  document.getElementById('levelInput').value = state.stage;
-  document.getElementById('pickModal').classList.add('open');
-};
-document.getElementById('btnClosePick').onclick = () => document.getElementById('pickModal').classList.remove('open');
-document.getElementById('btnGoLevel').onclick = () => {
-  const st = parseInt(document.getElementById('levelInput').value, 10) || 1;
-  loadLevel(state.grade, st, true);
-  document.getElementById('pickModal').classList.remove('open');
-};
-document.getElementById('btnScroll').onclick = () => {
-  document.getElementById('passMsg').textContent = '';
-  document.getElementById('scrollModal').classList.add('open');
-};
-document.getElementById('btnCloseScroll').onclick = () => document.getElementById('scrollModal').classList.remove('open');
-document.getElementById('btnUnlock').onclick = () => {
-  const code = document.getElementById('passInput').value.trim().toUpperCase();
-  if (code === MASTER_PASSCODE) {
-    state.level.keys.forEach(k => k.taken = true);
-    updateHud();
-    document.getElementById('passMsg').textContent = '已解鎖本關鑰匙，走進正確魔法門即可過關。';
-  } else {
-    document.getElementById('passMsg').textContent = '暗號不正確（測試碼：ADL2026）。';
-  }
-};
-
-loadLevel(1, 1, true);
-requestAnimationFrame(loop);
+let last=performance.now(),acc=0;
+function loop(now){acc+=Math.min(.05,(now-last)/1000);last=now;while(acc>=FIXED_DT){stepPhysics(FIXED_DT);acc-=FIXED_DT;}render();requestAnimationFrame(loop);}
+const gb=document.getElementById('gradeButtons');
+for(let g=1;g<=9;g++){const b=document.createElement('button');b.textContent=g<=6?`國小 ${g} 年級`:`國中 ${g} 年級`;b.dataset.g=g;b.onclick=()=>{state.grade=g;[...gb.children].forEach(x=>x.classList.toggle('active',+x.dataset.g===g));};gb.appendChild(b);}
+document.getElementById('btnStart').onclick=()=>{document.getElementById('startOverlay').classList.add('hidden');state.running=true;};
+document.getElementById('btnRespawn').onclick=()=>respawnAtCheckpoint(false);
+document.getElementById('btnPick').onclick=()=>{[...gb.children].forEach(x=>x.classList.toggle('active',+x.dataset.g===state.grade));document.getElementById('levelInput').value=state.stage;document.getElementById('pickModal').classList.add('open');};
+document.getElementById('btnClosePick').onclick=()=>document.getElementById('pickModal').classList.remove('open');
+document.getElementById('btnGoLevel').onclick=()=>{loadLevel(state.grade,parseInt(document.getElementById('levelInput').value,10)||1,true);document.getElementById('pickModal').classList.remove('open');};
+document.getElementById('btnScroll').onclick=()=>{document.getElementById('passMsg').textContent='';document.getElementById('scrollModal').classList.add('open');};
+document.getElementById('btnCloseScroll').onclick=()=>document.getElementById('scrollModal').classList.remove('open');
+document.getElementById('btnUnlock').onclick=()=>{if(document.getElementById('passInput').value.trim().toUpperCase()===MASTER_PASSCODE){state.level.keys.forEach(k=>k.taken=true);updateHud();document.getElementById('passMsg').textContent='已解鎖本關鑰匙，走進正確魔法門即可過關。';}else document.getElementById('passMsg').textContent='暗號不正確（測試碼：ADL2026）。';};
+loadLevel(1,1,true);requestAnimationFrame(loop);
 </script>
 </body>
 </html>
