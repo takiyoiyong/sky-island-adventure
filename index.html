@@ -5,39 +5,54 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>天空島鑰匙冒險</title>
 <style>
-  html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#6ec6ff; font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif; touch-action:none; user-select:none; }
+  html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#6ec6ff; font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif; touch-action:none; user-select:none; -webkit-user-select:none; }
   canvas { display:block; width:100%; height:100%; background:#6ec6ff; }
   .hud { position:fixed; top:12px; left:12px; right:12px; display:flex; gap:10px; align-items:flex-start; justify-content:space-between; pointer-events:none; z-index:10; }
   .hud-group { display:flex; gap:8px; align-items:center; flex-wrap:wrap; pointer-events:auto; }
-  .pill { background:rgba(15,23,42,.84); color:#fff; border:2px solid rgba(255,255,255,.3); border-radius:14px; padding:7px 12px; font-size:15px; font-weight:700; }
-  .q-banner { background:rgba(15,23,42,.92); color:#fde047; border:3px solid #f59e0b; border-radius:18px; padding:10px 22px; font-size:clamp(22px,3.2vw,38px); font-weight:900; max-width:min(64vw,780px); text-align:center; box-shadow:0 6px 0 rgba(15,23,42,.35); }
-  .btn { background:#fff; color:#0f172a; border:2px solid #0f172a; border-radius:12px; padding:8px 12px; font-size:14px; font-weight:800; cursor:pointer; text-decoration:none; }
+  .pill { background:rgba(15,23,42,.86); color:#fff; border:2px solid rgba(255,255,255,.32); border-radius:14px; padding:7px 12px; font-size:14px; font-weight:800; }
+  .q-banner { background:rgba(15,23,42,.93); color:#fde047; border:3px solid #f59e0b; border-radius:18px; padding:10px 22px; font-size:clamp(22px,3.2vw,38px); font-weight:900; max-width:min(62vw,780px); text-align:center; box-shadow:0 6px 0 rgba(15,23,42,.35); }
+  .btn { background:#fff; color:#0f172a; border:2px solid #0f172a; border-radius:12px; padding:8px 12px; font-size:14px; font-weight:800; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:4px; }
+  .btn.primary { background:#f59e0b; }
+  .btn.danger { background:#fee2e2; color:#991b1b; border-color:#991b1b; }
   .touch { position:fixed; left:14px; right:14px; bottom:14px; display:flex; justify-content:space-between; pointer-events:none; z-index:12; }
   .tpad { display:flex; gap:12px; pointer-events:auto; }
-  .tbtn { width:68px; height:68px; border-radius:20px; background:rgba(15,23,42,.68); color:#fff; border:3px solid rgba(255,255,255,.7); font-size:26px; font-weight:900; display:flex; align-items:center; justify-content:center; }
-  .tbtn.jump { width:88px; border-radius:26px; background:rgba(245,158,11,.9); color:#0f172a; font-size:20px; }
+  .tbtn { width:68px; height:68px; border-radius:20px; background:rgba(15,23,42,.7); color:#fff; border:3px solid rgba(255,255,255,.72); font-size:26px; font-weight:900; display:flex; align-items:center; justify-content:center; }
+  .tbtn.jump { width:90px; border-radius:26px; background:rgba(245,158,11,.92); color:#0f172a; font-size:20px; }
   .modal,.start { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; z-index:25; padding:16px; }
-  .modal { background:rgba(15,23,42,.72); display:none; }
+  .modal { background:rgba(15,23,42,.74); display:none; }
   .modal.open { display:flex; }
-  .start { background:linear-gradient(180deg,rgba(14,165,233,.88),rgba(3,105,161,.94)); }
+  .start { background:linear-gradient(180deg,rgba(14,165,233,.9),rgba(3,105,161,.95)); }
   .start.hidden { display:none; }
-  .card { background:#fff; color:#0f172a; border-radius:24px; padding:24px; width:min(540px,94vw); max-height:86vh; overflow:auto; box-shadow:0 20px 50px rgba(0,0,0,.35); }
+  .card { background:#fff; color:#0f172a; border-radius:24px; padding:24px; width:min(680px,95vw); max-height:88vh; overflow:auto; box-shadow:0 20px 50px rgba(0,0,0,.38); }
+  .stats-bar { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:12px 0 18px; }
+  .stat-chip { background:#f1f5f9; border:2px solid #cbd5e1; border-radius:999px; padding:6px 12px; font-size:13px; font-weight:800; color:#0f172a; }
   .grid-g { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0; }
   .grid-g button { padding:10px 6px; border-radius:12px; border:2px solid #cbd5e1; background:#f8fafc; font-weight:800; cursor:pointer; }
   .grid-g button.active { background:#0284c7; color:#fff; border-color:#0369a1; }
-  .row { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  .row { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center; }
   input[type="text"] { flex:1; min-width:180px; padding:10px 12px; border-radius:10px; border:2px solid #94a3b8; font-size:15px; }
-  .primary { background:#f59e0b; color:#0f172a; border:3px solid #0f172a; border-radius:16px; padding:14px 28px; font-size:20px; font-weight:900; cursor:pointer; }
+  .wardrobe-layout { display:grid; grid-template-columns:220px 1fr; gap:16px; align-items:start; }
+  @media (max-width:640px) { .wardrobe-layout { grid-template-columns:1fr; } }
+  .preview-box { background:linear-gradient(180deg,#7dd3fc,#fef9c3); border:3px solid #0f172a; border-radius:18px; padding:12px; text-align:center; }
+  .outfit-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+  .outfit-card { border:2px solid #cbd5e1; border-radius:14px; padding:10px; background:#f8fafc; text-align:left; cursor:pointer; }
+  .outfit-card.equipped { border-color:#0284c7; background:#e0f2fe; }
+  .outfit-card.locked { opacity:.72; background:#f1f5f9; }
+  .outfit-name { font-weight:900; font-size:15px; display:flex; justify-content:space-between; }
+  .outfit-cond { font-size:12px; color:#475569; margin-top:4px; }
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
+
 <div class="hud">
   <div class="hud-group">
     <div class="pill" id="hudHearts">❤️❤️❤️</div>
     <div class="pill" id="hudLevel">G1-01</div>
     <div class="pill" id="hudKeys">🗝️ 0/1</div>
+    <div class="pill" id="hudStars">⭐ 0</div>
     <button class="btn" id="btnPick">選關</button>
+    <button class="btn" id="btnWardrobe">👗 衣櫃</button>
   </div>
   <div class="q-banner" id="hudQuestion">找等於 10 的門</div>
   <div class="hud-group">
@@ -45,28 +60,60 @@
     <button class="btn" id="btnScroll">📜 精靈卷軸</button>
   </div>
 </div>
+
 <div class="touch">
   <div class="tpad"><div class="tbtn" id="tLeft">←</div><div class="tbtn" id="tRight">→</div></div>
   <div class="tpad"><div class="tbtn jump" id="tJump">跳躍</div></div>
 </div>
+
 <div class="start" id="startOverlay">
   <div class="card" style="text-align:center;">
-    <h1 style="margin:0 0 8px;color:#0369a1;font-size:clamp(28px,4.5vw,40px);">🏝️ 天空島鑰匙冒險</h1>
-    <p style="margin:0 0 18px;color:#334155;line-height:1.6;">3 條命、中繼點旗幟、G1～G9 各 50 關與反套路陷阱。跟著發光小精靈收集鑰匙，走進正確的魔法門！</p>
-    <button class="primary" id="btnStart">開始冒險</button>
+    <h1 style="margin:0 0 8px;color:#0369a1;font-size:clamp(28px,4.5vw,42px);">🏝️ 天空島鑰匙冒險</h1>
+    <p style="margin:0 0 10px;color:#334155;line-height:1.6;">3 條命、中繼點旗幟、G1～G9 各 50 關（450 關）與隨年級遞增的反套路陷阱。解鎖 10 套造型，跟著發光精靈開門闖關！</p>
+    <div class="stats-bar" id="startStats"></div>
+    <div class="row" style="justify-content:center;">
+      <button class="btn primary" style="padding:13px 26px;font-size:19px;" id="btnStart">開始冒險</button>
+      <button class="btn" style="padding:13px 20px;font-size:17px;" id="btnStartPick">選擇關卡</button>
+      <button class="btn" style="padding:13px 20px;font-size:17px;" id="btnStartWardrobe">👗 造型衣櫃</button>
+    </div>
   </div>
 </div>
+
 <div class="modal" id="pickModal">
   <div class="card">
     <h2 style="margin:0 0 8px;">快速選關（G1～G9 × 50 關）</h2>
     <div class="grid-g" id="gradeButtons"></div>
     <div class="row">
       <input type="text" id="levelInput" value="1" placeholder="關卡 1～50">
-      <button class="btn" id="btnGoLevel">前往</button>
+      <button class="btn primary" id="btnGoLevel">前往</button>
       <button class="btn" id="btnClosePick">關閉</button>
     </div>
   </div>
 </div>
+
+<div class="modal" id="wardrobeModal">
+  <div class="card">
+    <h2 style="margin:0 0 8px;">👗 天空島造型衣櫃（10 套）</h2>
+    <div class="stats-bar" id="wardrobeStats"></div>
+    <div class="wardrobe-layout">
+      <div class="preview-box">
+        <canvas id="previewCanvas" width="180" height="170"></canvas>
+        <div id="previewName" style="font-weight:900;margin-top:6px;">雲端探險家</div>
+        <div class="row" style="justify-content:center;margin-top:8px;">
+          <button class="btn" data-pose="idle">待機</button>
+          <button class="btn" data-pose="run">奔跑</button>
+          <button class="btn" data-pose="jump">跳躍</button>
+        </div>
+      </div>
+      <div class="outfit-grid" id="outfitGrid"></div>
+    </div>
+    <div class="row" style="justify-content:space-between;margin-top:16px;">
+      <button class="btn danger" id="btnResetSave">重設成就存檔</button>
+      <button class="btn" id="btnCloseWardrobe">關閉</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="scrollModal">
   <div class="card">
     <h2 style="margin:0 0 8px;">📜 因材網精靈卷軸</h2>
@@ -74,14 +121,55 @@
     <div class="row"><a class="btn" id="adlLink" href="https://adl.edu.tw/" target="_blank" rel="noopener">開啟因材網</a></div>
     <div class="row">
       <input type="text" id="passInput" placeholder="輸入老師通關暗號（預設 ADL2026）">
-      <button class="btn" id="btnUnlock">解鎖本關</button>
+      <button class="btn primary" id="btnUnlock">解鎖本關</button>
       <button class="btn" id="btnCloseScroll">關閉</button>
     </div>
     <p id="passMsg" style="margin:8px 0 0;color:#0369a1;font-weight:700;"></p>
   </div>
 </div>
+
 <script>
-const MASTER_PASSCODE='ADL2026', ADL_BASE_URL='https://adl.edu.tw/', FIXED_DT=1/60, GRAVITY=1580, JUMP_V=-585, DOUBLE_JUMP_V=-545, MOVE_SPEED=295;
+const MASTER_PASSCODE = 'ADL2026';
+const ADL_BASE_URL = 'https://adl.edu.tw/';
+const SAVE_KEY = 'adl_sky_island_v4';
+const FIXED_DT = 1/60, GRAVITY = 1580, JUMP_V = -585, DOUBLE_JUMP_V = -545, MOVE_SPEED = 295;
+
+const OUTFITS = [
+  { id:'cloud', name:'雲端探險家', coat:'#2563eb', scarf:'#f97316', hat:'cap', back:'pack', fairy:'#fef08a', cond:'初始造型', check:()=>true },
+  { id:'sprout', name:'新芽見習生', coat:'#16a34a', scarf:'#86efac', hat:'leaf', back:'none', fairy:'#4ade80', cond:'通關 1 關', check:s=>s.clearedCount>=1 },
+  { id:'sun', name:'日冕跑者', coat:'#ea580c', scarf:'#fde047', hat:'visor', back:'wings', fairy:'#fb923c', cond:'通關 3 關', check:s=>s.clearedCount>=3 },
+  { id:'slime', name:'果凍踩怪手', coat:'#9333ea', scarf:'#f0abfc', hat:'crown', back:'pack', fairy:'#e879f9', cond:'累計踩扁 5 隻史萊姆', check:s=>s.stomps>=5 },
+  { id:'scholar', name:'算式解碼師', coat:'#0f766e', scarf:'#5eead4', hat:'beret', back:'scroll', fairy:'#2dd4bf', cond:'一次答對 3 關', check:s=>s.firstTry>=3 },
+  { id:'star', name:'星辰旅人', coat:'#1d4ed8', scarf:'#93c5fd', hat:'wizard', back:'wings', fairy:'#60a5fa', cond:'累計 12 顆挑戰星', check:s=>s.stars>=12 },
+  { id:'thunder', name:'雷雲騎士', coat:'#334155', scarf:'#facc15', hat:'visor', back:'cape', fairy:'#fde047', cond:'通關 10 關', check:s=>s.clearedCount>=10 },
+  { id:'sakura', name:'櫻空精靈使', coat:'#db2777', scarf:'#fbcfe8', hat:'crown', back:'wings', fairy:'#f472b6', cond:'累計踩扁 15 隻史萊姆', check:s=>s.stomps>=15 },
+  { id:'relic', name:'遺跡守護者', coat:'#78350f', scarf:'#fbbf24', hat:'wizard', back:'scroll', fairy:'#f59e0b', cond:'通關 25 關', check:s=>s.clearedCount>=25 },
+  { id:'sovereign', name:'天空島王冠', coat:'#b91c1c', scarf:'#fef08a', hat:'crown', back:'cape', fairy:'#fef9c3', cond:'累計 45 顆挑戰星', check:s=>s.stars>=45 }
+];
+
+function loadSave() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
+    return {
+      equipped: raw.equipped || 'cloud',
+      cleared: raw.cleared || {},
+      stomps: raw.stomps || 0,
+      firstTry: raw.firstTry || 0,
+      bestSec: raw.bestSec || null
+    };
+  } catch {
+    return { equipped:'cloud', cleared:{}, stomps:0, firstTry:0, bestSec:null };
+  }
+}
+let saveData = loadSave();
+function persistSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch {} }
+function getStats() {
+  const entries = Object.values(saveData.cleared);
+  const stars = entries.reduce((a, b) => a + (b.stars || 0), 0);
+  return { clearedCount: entries.length, stars, stomps: saveData.stomps, firstTry: saveData.firstTry, bestSec: saveData.bestSec };
+}
+function getEquippedOutfit() { return OUTFITS.find(o => o.id === saveData.equipped) || OUTFITS[0]; }
+
 function mulberry32(s){let a=s>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function buildQuestion(g,st){const r=mulberry32(g*1000+st*37),p=a=>a[Math.floor(r()*a.length)];
   if(g===1){const t=8+(st%12),a=1+Math.floor(r()*(t-1));return{q:`找等於 ${t} 的門`,ans:`${a}+${t-a}`,wrong:[`${a+1}+${t-a}`,`${Math.max(1,a-1)}+${t-a}`]};}
@@ -93,22 +181,49 @@ function buildQuestion(g,st){const r=mulberry32(g*1000+st*37),p=a=>a[Math.floor(
   if(g===7){const x=2+(st%9),c=3+Math.floor(r()*8);return{q:`解方程式 2x+${c}=${2*x+c}`,ans:`x=${x}`,wrong:[`x=${x+1}`,`x=${-x}`]};}
   if(g===8){const[q,a]=p([['股 3,4 求斜邊','5'],['股 6,8 求斜邊','10'],['√81','9'],['√49','7']]);return{q,ans:a,wrong:['7','√7']};}
   const h=1+(st%5),k=2+Math.floor(r()*5);return{q:`y=(x-${h})²+${k} 頂點`,ans:`(${h},${k})`,wrong:[`(-${h},${k})`,`(${h},-${k})`]};}
-function createLevel(g,st){const rng=mulberry32(g*9999+st*131),qd=buildQuestion(g,st),worldW=2100+g*120+(st%10)*60,baseY=500;
-  const platforms=[{x:0,y:baseY,w:320,h:48,kind:'solid'},{x:390,y:baseY-50,w:230,h:32,kind:'solid'},{x:700,y:baseY-10,w:220,h:28,kind:g>=3?'crumble':'solid',timer:0,broken:false},{x:1000,y:baseY-80,w:220,h:28,kind:'moving',baseX:1000,amp:95,speed:1.1+g*.12,phase:rng()*6},{x:worldW-560,y:baseY-20,w:560,h:48,kind:'solid'}];
-  let cx=1280;while(cx<worldW-640){const gap=95+Math.floor(rng()*55),w=Math.max(130,220-g*8),y=baseY-30-Math.floor(rng()*110),kind=g>=5&&rng()<.35?'crumble':(g>=2&&rng()<.35?'moving':'solid');platforms.push({x:cx,y,w,h:28,kind,baseX:cx,amp:70,speed:1+g*.1,phase:rng()*6,timer:0,broken:false});cx+=w+gap;}
-  const checkpoint={x:worldW*.52,y:baseY-110,active:false},keys=[{x:worldW*.45,y:baseY-170,taken:false}];
+
+function createLevel(g,st){
+  const rng=mulberry32(g*9999+st*131),qd=buildQuestion(g,st),worldW=2100+g*120+(st%10)*60,baseY=500;
+  const platforms=[
+    {x:0,y:baseY,w:320,h:48,kind:'solid'},
+    {x:390,y:baseY-50,w:230,h:32,kind:'solid'},
+    {x:700,y:baseY-10,w:220,h:28,kind:g>=3?'crumble':'solid',timer:0,broken:false},
+    {x:1000,y:baseY-80,w:220,h:28,kind:'moving',baseX:1000,amp:95,speed:1.1+g*.12,phase:rng()*6},
+    {x:worldW-560,y:baseY-20,w:560,h:48,kind:'solid'}
+  ];
+  let cx=1280;
+  while(cx<worldW-640){
+    const gap=95+Math.floor(rng()*55),w=Math.max(130,220-g*8),y=baseY-30-Math.floor(rng()*110);
+    const kind=g>=5&&rng()<.35?'crumble':(g>=2&&rng()<.35?'moving':'solid');
+    platforms.push({x:cx,y,w,h:28,kind,baseX:cx,amp:70,speed:1+g*.1,phase:rng()*6,timer:0,broken:false});
+    cx+=w+gap;
+  }
+  const checkpoint={x:worldW*.52,y:baseY-110,active:false};
+  const keys=[{x:worldW*.45,y:baseY-170,taken:false}];
   if(g>=8||st%10===0)keys.push({x:worldW-650,y:baseY-140,taken:false});
-  const spikes=[],sc=Math.min(8,Math.floor(g*.8)+(st%4));for(let i=0;i<sc;i++)spikes.push({x:520+i*((worldW-1250)/Math.max(1,sc)),y:baseY-22,w:36,h:22,troll:g>=4&&i%2===1});
-  const slimes=[],slc=Math.min(5,1+Math.floor(g/2));for(let i=0;i<slc;i++){const mx=420+i*320;slimes.push({x:mx+40,y:baseY-82,w:40,h:30,minX:mx,maxX:mx+160,vx:(65+g*12)*(i%2?-1:1),alive:true});}
-  const opts=[qd.ans,...qd.wrong],slots=[{x:worldW-470,y:baseY-135},{x:worldW-310,y:baseY-195},{x:worldW-155,y:baseY-120}],ci=Math.floor(rng()*3);
-  const doors=slots.map((s,i)=>({x:s.x,y:s.y,w:112,h:118,label:i===ci?opts[0]:opts[i===0?ci:i],correct:i===ci,bounce:0}));
+  const spikes=[],sc=Math.min(8,Math.floor(g*.8)+(st%4));
+  for(let i=0;i<sc;i++)spikes.push({x:520+i*((worldW-1250)/Math.max(1,sc)),y:baseY-22,w:36,h:22,troll:g>=4&&i%2===1});
+  const slimes=[],slc=Math.min(5,1+Math.floor(g/2));
+  for(let i=0;i<slc;i++){const mx=420+i*320;slimes.push({x:mx+40,y:baseY-82,w:40,h:30,minX:mx,maxX:mx+160,vx:(65+g*12)*(i%2?-1:1),alive:true});}
+  const opts=[qd.ans,...qd.wrong],slots=[{x:worldW-470,y:baseY-135},{x:worldW-310,y:baseY-195},{x:worldW-155,y:baseY-120}];
+  const prevCorrect=state.lastCorrectIdx ?? -1;
+  let ci=Math.floor(rng()*3);
+  if(ci===prevCorrect)ci=(ci+1)%3;
+  const wrongPool=[opts[1],opts[2]];
+  const doors=slots.map((s,i)=>{
+    const isC=i===ci;
+    return{x:s.x,y:s.y,w:116,h:122,label:isC?opts[0]:wrongPool.pop()||opts[1],correct:isC,bounce:0};
+  });
   const clouds=Array.from({length:12},(_,i)=>({x:i*340+80,y:70+(i%3)*75,r:34+(i%3)*12,spd:12+(i%4)*5}));
-  return{grade:g,stage:st,code:`G${g}-${String(st).padStart(2,'0')}`,worldW,baseY,q:qd.q,platforms,checkpoint,keys,spikes,slimes,doors,clouds};}
+  return{grade:g,stage:st,code:`G${g}-${String(st).padStart(2,'0')}`,correctIdx:ci,worldW,baseY,q:qd.q,platforms,checkpoint,keys,spikes,slimes,doors,clouds};
+}
+
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:false});
 let viewW=1280,viewH=720,dpr=1,cachedSky=null;
 function resize(){dpr=Math.min(window.devicePixelRatio||1,1.5);viewW=innerWidth;viewH=innerHeight;canvas.width=viewW*dpr;canvas.height=viewH*dpr;cachedSky=ctx.createLinearGradient(0,0,0,viewH);cachedSky.addColorStop(0,'#38bdf8');cachedSky.addColorStop(.62,'#bae6fd');cachedSky.addColorStop(1,'#fef9c3');}
 addEventListener('resize',resize);resize();
-const state={grade:1,stage:1,hearts:3,level:null,player:{x:80,y:400,w:34,h:44,vx:0,vy:0,facing:1,onGround:false,coyote:0,jumpBuf:0,jumpsLeft:2,invuln:0},spawn:{x:80,y:400},camX:0,toast:'',toastTimer:0,running:false,time:0};
+
+const state={grade:1,stage:1,hearts:3,level:null,player:{x:80,y:400,w:34,h:44,vx:0,vy:0,facing:1,onGround:false,coyote:0,jumpBuf:0,jumpsLeft:2,invuln:0},spawn:{x:80,y:400},camX:0,toast:'',toastTimer:0,running:false,time:0,stageTime:0,mistakes:0,usedCode:false,lastCorrectIdx:-1};
 const scarf=Array.from({length:6},()=>({x:80,y:420}));
 const keysInput={left:false,right:false,jumpPressed:false};
 addEventListener('keydown',e=>{if(e.code==='ArrowLeft'||e.code==='KeyA')keysInput.left=true;if(e.code==='ArrowRight'||e.code==='KeyD')keysInput.right=true;if((e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')&&!e.repeat)keysInput.jumpPressed=true;});
@@ -116,61 +231,203 @@ addEventListener('keyup',e=>{if(e.code==='ArrowLeft'||e.code==='KeyA')keysInput.
 function bindTouch(id,d,u){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();d();});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,u));}
 bindTouch('tLeft',()=>keysInput.left=true,()=>keysInput.left=false);bindTouch('tRight',()=>keysInput.right=true,()=>keysInput.right=false);bindTouch('tJump',()=>keysInput.jumpPressed=true,()=>{});
 function showToast(m,s=1.4){state.toast=m;state.toastTimer=s;}
-function loadLevel(g,st,full=true){state.grade=Math.max(1,Math.min(9,g));state.stage=Math.max(1,Math.min(50,st));state.level=createLevel(state.grade,state.stage);if(full)state.hearts=3;state.spawn={x:80,y:state.level.baseY-90};respawnAtCheckpoint(false);updateHud();}
-function respawnAtCheckpoint(cost){if(cost){state.hearts-=1;if(state.hearts<=0){showToast('愛心用完！本關重新開始',1.8);loadLevel(state.grade,state.stage,true);return;}showToast('回到中繼點！',1.1);}const p=state.player;p.x=state.spawn.x;p.y=state.spawn.y;p.vx=0;p.vy=0;p.jumpsLeft=2;p.invuln=1;scarf.forEach(s=>{s.x=p.x;s.y=p.y+22;});state.level.platforms.forEach(pl=>{if(pl.kind==='crumble'){pl.broken=false;pl.timer=0;}});}
-function updateHud(){document.getElementById('hudHearts').textContent='❤️'.repeat(Math.max(0,state.hearts))+'🖤'.repeat(Math.max(0,3-state.hearts));document.getElementById('hudLevel').textContent=state.level.code;document.getElementById('hudKeys').textContent=`🗝️ ${state.level.keys.filter(k=>k.taken).length}/${state.level.keys.length}`;document.getElementById('hudQuestion').textContent=state.level.q;document.getElementById('adlInfo').textContent=`目前關卡 ${state.level.code} 對應因材網節點：${ADL_BASE_URL}`;}
-function stepPhysics(dt){if(!state.running||!state.level)return;const lvl=state.level,p=state.player;state.time+=dt;if(state.toastTimer>0)state.toastTimer-=dt;if(p.invuln>0)p.invuln-=dt;
-  for(const pl of lvl.platforms){if(pl.kind==='moving'){const px=pl.x;pl.phase+=dt*pl.speed;pl.x=pl.baseX+Math.sin(pl.phase)*pl.amp;if(p.onGround&&p.x+p.w>pl.x&&p.x<pl.x+pl.w&&Math.abs(p.y+p.h-pl.y)<8)p.x+=pl.x-px;}else if(pl.kind==='crumble'&&pl.broken){pl.timer+=dt;if(pl.timer>2.4){pl.broken=false;pl.timer=0;}}}
+
+function refreshStatsUI(){
+  const st=getStats();
+  const html=`<div class="stat-chip">⭐ ${st.stars} 星</div><div class="stat-chip">🏝️ 已通關 ${st.clearedCount} 關</div><div class="stat-chip">👾 踩怪 ${st.stomps}</div><div class="stat-chip">🎯 一次答對 ${st.firstTry}</div>`;
+  document.getElementById('startStats').innerHTML=html;
+  document.getElementById('wardrobeStats').innerHTML=html;
+  document.getElementById('hudStars').textContent=`⭐ ${st.stars}`;
+}
+
+function loadLevel(g,st,full=true){
+  state.grade=Math.max(1,Math.min(9,g));state.stage=Math.max(1,Math.min(50,st));
+  state.level=createLevel(state.grade,state.stage);
+  state.lastCorrectIdx=state.level.correctIdx;
+  if(full)state.hearts=3;
+  state.stageTime=0;state.mistakes=0;state.usedCode=false;
+  state.spawn={x:80,y:state.level.baseY-90};
+  respawnAtCheckpoint(false);
+  updateHud();
+}
+
+function respawnAtCheckpoint(cost){
+  if(cost){state.hearts-=1;if(state.hearts<=0){showToast('愛心用完！本關重新開始',1.8);loadLevel(state.grade,state.stage,true);return;}showToast('回到中繼點！',1.1);}
+  const p=state.player;p.x=state.spawn.x;p.y=state.spawn.y;p.vx=0;p.vy=0;p.jumpsLeft=2;p.invuln=1;
+  scarf.forEach(s=>{s.x=p.x;s.y=p.y+22;});
+  state.level.platforms.forEach(pl=>{if(pl.kind==='crumble'){pl.broken=false;pl.timer=0;}});
+}
+
+function updateHud(){
+  document.getElementById('hudHearts').textContent='❤️'.repeat(Math.max(0,state.hearts))+'🖤'.repeat(Math.max(0,3-state.hearts));
+  document.getElementById('hudLevel').textContent=state.level.code;
+  document.getElementById('hudKeys').textContent=`🗝️ ${state.level.keys.filter(k=>k.taken).length}/${state.level.keys.length}`;
+  document.getElementById('hudQuestion').textContent=state.level.q;
+  document.getElementById('adlInfo').textContent=`目前關卡 ${state.level.code} 對應因材網節點：${ADL_BASE_URL}`;
+  refreshStatsUI();
+}
+
+function stepPhysics(dt){
+  if(!state.running||!state.level)return;
+  const lvl=state.level,p=state.player;
+  state.time+=dt;state.stageTime+=dt;
+  if(state.toastTimer>0)state.toastTimer-=dt;
+  if(p.invuln>0)p.invuln-=dt;
+  for(const pl of lvl.platforms){
+    if(pl.kind==='moving'){const px=pl.x;pl.phase+=dt*pl.speed;pl.x=pl.baseX+Math.sin(pl.phase)*pl.amp;if(p.onGround&&p.x+p.w>pl.x&&p.x<pl.x+pl.w&&Math.abs(p.y+p.h-pl.y)<8)p.x+=pl.x-px;}
+    else if(pl.kind==='crumble'&&pl.broken){pl.timer+=dt;if(pl.timer>2.4){pl.broken=false;pl.timer=0;}}
+  }
   const dir=(keysInput.right?1:0)-(keysInput.left?1:0);if(dir)p.facing=dir;p.vx=dir*MOVE_SPEED;
   if(keysInput.jumpPressed){p.jumpBuf=.15;keysInput.jumpPressed=false;}else p.jumpBuf=Math.max(0,p.jumpBuf-dt);
   p.coyote=p.onGround?.15:Math.max(0,p.coyote-dt);
   if(p.jumpBuf>0){if(p.coyote>0){p.vy=JUMP_V;p.onGround=false;p.coyote=0;p.jumpBuf=0;p.jumpsLeft=1;}else if(p.jumpsLeft>0){p.vy=DOUBLE_JUMP_V;p.jumpsLeft-=1;p.jumpBuf=0;}}
   const prevB=p.y+p.h;p.vy+=GRAVITY*dt;p.x=Math.max(0,Math.min(lvl.worldW-p.w,p.x+p.vx*dt));p.y+=p.vy*dt;p.onGround=false;
   if(p.vy>=0)for(const pl of lvl.platforms){if(pl.kind==='crumble'&&pl.broken)continue;if(p.x+p.w>pl.x+6&&p.x<pl.x+pl.w-6&&prevB<=pl.y+12&&p.y+p.h>=pl.y){p.y=pl.y-p.h;p.vy=0;p.onGround=true;p.jumpsLeft=2;if(pl.kind==='crumble'){pl.timer+=dt;if(pl.timer>.65){pl.broken=true;pl.timer=0;}}break;}}
-  let anchorX=p.x+p.w/2-p.facing*10,anchorY=p.y+24;for(const s of scarf){s.x+=(anchorX-s.x)*.38;s.y+=(anchorY-s.y)*.38+Math.sin(state.time*9)*0.4;anchorX=s.x-p.facing*6;anchorY=s.y;}
+  let anchorX=p.x+p.w/2-p.facing*10,anchorY=p.y+24;
+  for(const s of scarf){s.x+=(anchorX-s.x)*.38;s.y+=(anchorY-s.y)*.38+Math.sin(state.time*9)*0.4;anchorX=s.x-p.facing*6;anchorY=s.y;}
   if(!lvl.checkpoint.active&&Math.hypot(p.x+p.w/2-lvl.checkpoint.x,p.y+p.h/2-lvl.checkpoint.y)<52){lvl.checkpoint.active=true;state.spawn={x:lvl.checkpoint.x-16,y:lvl.checkpoint.y-44};showToast('🚩 中繼點已啟動！',1.2);}
   let kc=false;for(const k of lvl.keys)if(!k.taken&&Math.hypot(p.x+p.w/2-k.x,p.y+p.h/2-k.y)<36){k.taken=true;kc=true;showToast('🗝️ 拿到鑰匙！',1.1);}if(kc)updateHud();
-  for(const s of lvl.slimes){if(!s.alive)continue;s.x+=s.vx*dt;if(s.x<s.minX){s.x=s.minX;s.vx=Math.abs(s.vx);}if(s.x>s.maxX){s.x=s.maxX;s.vx=-Math.abs(s.vx);}if(p.x+p.w>s.x&&p.x<s.x+s.w&&p.y+p.h>s.y&&p.y<s.y+s.h){if(p.vy>0&&prevB<=s.y+16){s.alive=false;p.vy=-440;showToast('踩扁史萊姆！',.9);}else if(p.invuln<=0){respawnAtCheckpoint(true);return;}}}
+  for(const s of lvl.slimes){
+    if(!s.alive)continue;s.x+=s.vx*dt;if(s.x<s.minX){s.x=s.minX;s.vx=Math.abs(s.vx);}if(s.x>s.maxX){s.x=s.maxX;s.vx=-Math.abs(s.vx);}
+    if(p.x+p.w>s.x&&p.x<s.x+s.w&&p.y+p.h>s.y&&p.y<s.y+s.h){
+      if(p.vy>0&&prevB<=s.y+16){s.alive=false;p.vy=-440;saveData.stomps+=1;persistSave();refreshStatsUI();showToast('踩扁史萊姆！',.9);}
+      else if(p.invuln<=0){respawnAtCheckpoint(true);return;}
+    }
+  }
   for(const sp of lvl.spikes)if(p.invuln<=0&&p.x+p.w>sp.x+4&&p.x<sp.x+sp.w-4&&p.y+p.h>sp.y+4){respawnAtCheckpoint(true);return;}
   if(p.y>lvl.baseY+280){respawnAtCheckpoint(true);return;}
   const allK=lvl.keys.every(k=>k.taken);
-  for(const d of lvl.doors){if(d.bounce>0)d.bounce=Math.max(0,d.bounce-dt);if(p.x+p.w>d.x&&p.x<d.x+d.w&&p.y+p.h>d.y&&p.y<d.y+d.h){if(!allK){p.vx=-220;p.vy=-260;d.bounce=.35;showToast('還差鑰匙才能開門！',1.1);}else if(d.correct){showToast(`🎉 ${lvl.code} 過關！`,1.4);loadLevel(state.stage<50?state.grade:Math.min(9,state.grade+1),state.stage<50?state.stage+1:1,false);return;}else{p.vx=-260;p.vy=-340;d.bounce=.45;showToast('這扇門不對，再算一次！',1.3);}}}
-  state.camX+=(Math.max(0,Math.min(lvl.worldW-viewW,p.x-viewW*.35))-state.camX)*.14;}
-function drawCloud(x,y,r){ctx.fillStyle='rgba(255,255,255,.82)';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.arc(x+r*.8,y+4,r*.72,0,Math.PI*2);ctx.arc(x-r*.8,y+6,r*.65,0,Math.PI*2);ctx.fill();}
-function render(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle=cachedSky;ctx.fillRect(0,0,viewW,viewH);const lvl=state.level;if(!lvl)return;
-  ctx.save();try{ctx.translate(-state.camX*.35,0);for(const c of lvl.clouds)drawCloud((c.x+state.time*c.spd)%(lvl.worldW*.45),c.y,c.r);ctx.restore();}finally{}
+  for(const d of lvl.doors){
+    if(d.bounce>0)d.bounce=Math.max(0,d.bounce-dt);
+    if(p.x+p.w>d.x&&p.x<d.x+d.w&&p.y+p.h>d.y&&p.y<d.y+d.h){
+      if(!allK){p.vx=-220;p.vy=-260;d.bounce=.35;showToast('還差鑰匙才能開門！',1.1);}
+      else if(d.correct){
+        if(!state.usedCode){
+          const earned=state.mistakes===0&&state.hearts===3?3:(state.mistakes===0?2:1);
+          const prev=saveData.cleared[lvl.code];
+          saveData.cleared[lvl.code]={stars:Math.max(prev?.stars||0,earned)};
+          if(state.mistakes===0)saveData.firstTry+=1;
+          if(!saveData.bestSec||state.stageTime<saveData.bestSec)saveData.bestSec=Number(state.stageTime.toFixed(1));
+          persistSave();
+        }
+        showToast(`🎉 ${lvl.code} 過關！`,1.4);
+        loadLevel(state.stage<50?state.grade:Math.min(9,state.grade+1),state.stage<50?state.stage+1:1,false);
+        return;
+      }else{
+        state.mistakes+=1;p.vx=-260;p.vy=-340;d.bounce=.45;showToast('這扇門不對，再算一次！',1.3);
+      }
+    }
+  }
+  state.camX+=(Math.max(0,Math.min(lvl.worldW-viewW,p.x-viewW*.35))-state.camX)*.14;
+}
+
+function drawCharacter(c,x,y,facing,outfit,t,pose='idle'){
+  const bob=pose==='run'?Math.sin(t*14)*3:(pose==='jump'?-4:Math.sin(t*4)*1.5);
+  c.save();
+  if(outfit.back==='wings'){c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.ellipse(x-facing*14,y+24+bob,12,6,-.3,0,Math.PI*2);c.fill();}
+  if(outfit.back==='cape'){c.fillStyle=outfit.scarf;c.beginPath();c.moveTo(x-facing*4,y+18+bob);c.lineTo(x-facing*22,y+44+bob);c.lineTo(x+facing*6,y+42+bob);c.closePath();c.fill();}
+  c.fillStyle=outfit.coat;c.beginPath();c.roundRect(x-13,y+18+bob,26,26,10);c.fill();
+  c.fillStyle='#fed7aa';c.beginPath();c.arc(x,y+13+bob,13,0,Math.PI*2);c.fill();
+  c.fillStyle='#0f172a';c.beginPath();c.arc(x+facing*5,y+12+bob,2.6,0,Math.PI*2);c.fill();
+  if(outfit.hat==='cap'){c.fillStyle=outfit.coat;c.beginPath();c.arc(x,y+8+bob,13,Math.PI,0);c.fill();c.fillRect(x-2,y+5+bob,facing*16,5);}
+  if(outfit.hat==='leaf'){c.fillStyle='#22c55e';c.beginPath();c.ellipse(x,y-2+bob,11,5,-.4,0,Math.PI*2);c.fill();}
+  if(outfit.hat==='visor'){c.fillStyle='#0ea5e9';c.fillRect(x-12,y+2+bob,24,6);}
+  if(outfit.hat==='crown'){c.fillStyle='#facc15';c.beginPath();c.moveTo(x-12,y+3+bob);c.lineTo(x-8,y-9+bob);c.lineTo(x,y-2+bob);c.lineTo(x+8,y-9+bob);c.lineTo(x+12,y+3+bob);c.closePath();c.fill();}
+  if(outfit.hat==='beret'){c.fillStyle='#7c3aed';c.beginPath();c.ellipse(x-facing*2,y+2+bob,15,7,-.2,0,Math.PI*2);c.fill();}
+  if(outfit.hat==='wizard'){c.fillStyle='#312e81';c.beginPath();c.moveTo(x-15,y+4+bob);c.lineTo(x,y-22+bob);c.lineTo(x+15,y+4+bob);c.closePath();c.fill();}
+  c.restore();
+}
+
+function drawCloud(x,y,r){ctx.fillStyle='rgba(255,255,255,.84)';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.arc(x+r*.8,y+4,r*.72,0,Math.PI*2);ctx.arc(x-r*.8,y+6,r*.65,0,Math.PI*2);ctx.fill();}
+
+function render(){
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  ctx.fillStyle=cachedSky;ctx.fillRect(0,0,viewW,viewH);
+  const lvl=state.level;if(!lvl)return;
+  const outfit=getEquippedOutfit();
+  ctx.save();try{ctx.translate(-state.camX*.35,0);for(const c of lvl.clouds)drawCloud((c.x+state.time*c.spd)%(lvl.worldW*.45),c.y,c.r);}finally{ctx.restore();}
   ctx.save();try{ctx.translate(-state.camX,0);
-    for(const pl of lvl.platforms){if(pl.kind==='crumble'&&pl.broken)continue;
+    for(const pl of lvl.platforms){
+      if(pl.kind==='crumble'&&pl.broken)continue;
       if(pl.kind==='moving'){drawCloud(pl.x+24,pl.y+14,22);drawCloud(pl.x+pl.w-24,pl.y+14,22);ctx.fillStyle='#f8fafc';ctx.beginPath();ctx.roundRect(pl.x,pl.y,pl.w,pl.h,14);ctx.fill();}
       else if(pl.kind==='crumble'){ctx.fillStyle='#fde68a';ctx.strokeStyle='#d97706';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(pl.x,pl.y,pl.w,pl.h,10);ctx.fill();ctx.stroke();}
-      else{ctx.fillStyle='#78350f';ctx.beginPath();ctx.roundRect(pl.x,pl.y+8,pl.w,pl.h,14);ctx.fill();ctx.fillStyle='#4ade80';ctx.beginPath();ctx.roundRect(pl.x-3,pl.y,pl.w+6,15,10);ctx.fill();}}
-    ctx.fillStyle='#334155';ctx.fillRect(lvl.checkpoint.x,lvl.checkpoint.y-58,5,58);ctx.fillStyle=lvl.checkpoint.active?'#22c55e':'#94a3b8';ctx.beginPath();ctx.moveTo(lvl.checkpoint.x+5,lvl.checkpoint.y-58);ctx.lineTo(lvl.checkpoint.x+46,lvl.checkpoint.y-42);ctx.lineTo(lvl.checkpoint.x+5,lvl.checkpoint.y-26);ctx.closePath();ctx.fill();
+      else{ctx.fillStyle='#78350f';ctx.beginPath();ctx.roundRect(pl.x,pl.y+8,pl.w,pl.h,14);ctx.fill();ctx.fillStyle='#4ade80';ctx.beginPath();ctx.roundRect(pl.x-3,pl.y,pl.w+6,15,10);ctx.fill();}
+    }
+    ctx.fillStyle='#334155';ctx.fillRect(lvl.checkpoint.x,lvl.checkpoint.y-58,5,58);
+    ctx.fillStyle=lvl.checkpoint.active?'#22c55e':'#94a3b8';ctx.beginPath();ctx.moveTo(lvl.checkpoint.x+5,lvl.checkpoint.y-58);ctx.lineTo(lvl.checkpoint.x+46,lvl.checkpoint.y-42);ctx.lineTo(lvl.checkpoint.x+5,lvl.checkpoint.y-26);ctx.closePath();ctx.fill();
     for(const k of lvl.keys){if(k.taken)continue;const bob=Math.sin(state.time*5)*5;ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(k.x,k.y+bob,12,0,Math.PI*2);ctx.fill();ctx.fillRect(k.x+8,k.y+bob-2,14,5);}
     for(const sp of lvl.spikes){ctx.fillStyle=sp.troll?'#ef4444':'#475569';ctx.beginPath();ctx.moveTo(sp.x,sp.y+sp.h);ctx.lineTo(sp.x+sp.w/2,sp.y);ctx.lineTo(sp.x+sp.w,sp.y+sp.h);ctx.closePath();ctx.fill();}
     for(const s of lvl.slimes){if(!s.alive)continue;ctx.fillStyle='#a855f7';ctx.beginPath();ctx.roundRect(s.x,s.y,s.w,s.h,14);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(s.x+8,s.y+9,6,6);ctx.fillRect(s.x+24,s.y+9,6,6);}
     for(const d of lvl.doors){const ox=d.bounce>0?Math.sin(d.bounce*50)*8:0;ctx.fillStyle='#5b21b6';ctx.beginPath();ctx.roundRect(d.x+ox,d.y,d.w,d.h,[34,34,6,6]);ctx.fill();ctx.strokeStyle='#fde047';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#fef08a';ctx.font='900 22px "Noto Sans TC",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(d.label,d.x+ox+d.w/2,d.y+d.h/2);}
     const p=state.player;
-    ctx.strokeStyle='#f97316';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();scarf.forEach((s,i)=>i?ctx.lineTo(s.x,s.y):ctx.moveTo(s.x,s.y));ctx.stroke();
-    ctx.fillStyle=p.invuln>0&&Math.floor(state.time*16)%2?'#fde047':'#2563eb';ctx.beginPath();ctx.roundRect(p.x+4,p.y+18,p.w-8,p.h-18,10);ctx.fill();
-    ctx.fillStyle='#fed7aa';ctx.beginPath();ctx.arc(p.x+p.w/2,p.y+14,13,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#0f172a';ctx.beginPath();ctx.arc(p.x+p.w/2+p.facing*5,p.y+13,2.5,0,Math.PI*2);ctx.fill();
-    const fx=p.x-p.facing*34,fy=p.y-12+Math.sin(state.time*6)*8;ctx.fillStyle='#fef08a';ctx.beginPath();ctx.arc(fx,fy,8,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle=outfit.scarf;ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();scarf.forEach((s,i)=>i?ctx.lineTo(s.x,s.y):ctx.moveTo(s.x,s.y));ctx.stroke();
+    if(!(p.invuln>0&&Math.floor(state.time*16)%2)){
+      drawCharacter(ctx,p.x+p.w/2,p.y,p.facing,outfit,state.time,!p.onGround?'jump':(Math.abs(p.vx)>10?'run':'idle'));
+    }
+    const fx=p.x-p.facing*34,fy=p.y-12+Math.sin(state.time*6)*8;
+    ctx.fillStyle=outfit.fairy;ctx.beginPath();ctx.arc(fx,fy,8,0,Math.PI*2);ctx.fill();
   }finally{ctx.restore();}
-  if(state.toastTimer>0&&state.toast){ctx.fillStyle='rgba(15,23,42,.88)';ctx.beginPath();ctx.roundRect(viewW/2-195,92,390,44,14);ctx.fill();ctx.fillStyle='#fff';ctx.font='800 20px "Noto Sans TC",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(state.toast,viewW/2,114);}
+  if(state.toastTimer>0&&state.toast){ctx.fillStyle='rgba(15,23,42,.9)';ctx.beginPath();ctx.roundRect(viewW/2-200,92,400,44,14);ctx.fill();ctx.fillStyle='#fff';ctx.font='800 20px "Noto Sans TC",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(state.toast,viewW/2,114);}
 }
+
+// 衣櫃預覽
+const pCanvas=document.getElementById('previewCanvas'),pCtx=pCanvas.getContext('2d');
+let previewPose='idle';
+function renderWardrobe(){
+  const st=getStats(),grid=document.getElementById('outfitGrid');grid.innerHTML='';
+  OUTFITS.forEach(o=>{
+    const unlocked=o.check(st),equipped=saveData.equipped===o.id;
+    const card=document.createElement('button');
+    card.className=`outfit-card ${equipped?'equipped':''} ${unlocked?'':'locked'}`;
+    card.innerHTML=`<div class="outfit-name"><span>${o.name}</span><span>${equipped?'使用中':(unlocked?'已解鎖':'🔒')}</span></div><div class="outfit-cond">${o.cond}</div>`;
+    card.onclick=()=>{
+      if(!unlocked){showToast('尚未達成解鎖條件',1.1);return;}
+      saveData.equipped=o.id;persistSave();renderWardrobe();refreshStatsUI();
+    };
+    grid.appendChild(card);
+  });
+  document.getElementById('previewName').textContent=getEquippedOutfit().name;
+}
+document.querySelectorAll('[data-pose]').forEach(b=>b.onclick=()=>previewPose=b.dataset.pose);
+function drawPreviewLoop(now){
+  if(document.getElementById('wardrobeModal').classList.contains('open')){
+    pCtx.clearRect(0,0,180,170);
+    pCtx.fillStyle='#4ade80';pCtx.beginPath();pCtx.roundRect(25,134,130,22,10);pCtx.fill();
+    drawCharacter(pCtx,90,82,1,getEquippedOutfit(),now/1000,previewPose);
+  }
+  requestAnimationFrame(drawPreviewLoop);
+}
+requestAnimationFrame(drawPreviewLoop);
+
 let last=performance.now(),acc=0;
 function loop(now){acc+=Math.min(.05,(now-last)/1000);last=now;while(acc>=FIXED_DT){stepPhysics(FIXED_DT);acc-=FIXED_DT;}render();requestAnimationFrame(loop);}
+
 const gb=document.getElementById('gradeButtons');
 for(let g=1;g<=9;g++){const b=document.createElement('button');b.textContent=g<=6?`國小 ${g} 年級`:`國中 ${g} 年級`;b.dataset.g=g;b.onclick=()=>{state.grade=g;[...gb.children].forEach(x=>x.classList.toggle('active',+x.dataset.g===g));};gb.appendChild(b);}
 document.getElementById('btnStart').onclick=()=>{document.getElementById('startOverlay').classList.add('hidden');state.running=true;};
+document.getElementById('btnStartPick').onclick=()=>document.getElementById('btnPick').click();
+document.getElementById('btnStartWardrobe').onclick=()=>document.getElementById('btnWardrobe').click();
 document.getElementById('btnRespawn').onclick=()=>respawnAtCheckpoint(false);
 document.getElementById('btnPick').onclick=()=>{[...gb.children].forEach(x=>x.classList.toggle('active',+x.dataset.g===state.grade));document.getElementById('levelInput').value=state.stage;document.getElementById('pickModal').classList.add('open');};
 document.getElementById('btnClosePick').onclick=()=>document.getElementById('pickModal').classList.remove('open');
-document.getElementById('btnGoLevel').onclick=()=>{loadLevel(state.grade,parseInt(document.getElementById('levelInput').value,10)||1,true);document.getElementById('pickModal').classList.remove('open');};
+document.getElementById('btnGoLevel').onclick=()=>{loadLevel(state.grade,parseInt(document.getElementById('levelInput').value,10)||1,true);document.getElementById('pickModal').classList.remove('open');document.getElementById('startOverlay').classList.add('hidden');state.running=true;};
+document.getElementById('btnWardrobe').onclick=()=>{renderWardrobe();document.getElementById('wardrobeModal').classList.add('open');};
+document.getElementById('btnCloseWardrobe').onclick=()=>document.getElementById('wardrobeModal').classList.remove('open');
+document.getElementById('btnResetSave').onclick=()=>{
+  if(!confirm('確定要重設所有通關、星星與造型解鎖紀錄嗎？'))return;
+  saveData={equipped:'cloud',cleared:{},stomps:0,firstTry:0,bestSec:null};persistSave();renderWardrobe();refreshStatsUI();
+};
 document.getElementById('btnScroll').onclick=()=>{document.getElementById('passMsg').textContent='';document.getElementById('scrollModal').classList.add('open');};
 document.getElementById('btnCloseScroll').onclick=()=>document.getElementById('scrollModal').classList.remove('open');
-document.getElementById('btnUnlock').onclick=()=>{if(document.getElementById('passInput').value.trim().toUpperCase()===MASTER_PASSCODE){state.level.keys.forEach(k=>k.taken=true);updateHud();document.getElementById('passMsg').textContent='已解鎖本關鑰匙，走進正確魔法門即可過關。';}else document.getElementById('passMsg').textContent='暗號不正確（測試碼：ADL2026）。';};
-loadLevel(1,1,true);requestAnimationFrame(loop);
+document.getElementById('btnUnlock').onclick=()=>{
+  if(document.getElementById('passInput').value.trim().toUpperCase()===MASTER_PASSCODE){
+    state.usedCode=true;state.level.keys.forEach(k=>k.taken=true);updateHud();
+    document.getElementById('passMsg').textContent='已解鎖本關鑰匙（教學演示不計入成就），走進正確魔法門即可過關。';
+  }else document.getElementById('passMsg').textContent='暗號不正確（測試碼：ADL2026）。';
+};
+
+loadLevel(1,1,true);
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
